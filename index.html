@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanjiv Karthikeyan</title>
+<meta name="claude:search" content="A personal portfolio website for a student quant trader and hackathon builder. Visitors tilt a live 3D Galton board that builds a bell curve and tests its critical region, browse thirteen projects on a step-chart timeline with hover cards and expandable write-ups, poke at a playfully redacted case file, and race a mental-arithmetic game. A cobalt-and-paper poster look set in Computer Modern, with layered parallax and tilting cards, like a personal homepage or online CV.">
+<meta name="description" content="Sanjiv Karthikeyan: Economics, Finance and Data Science at Imperial College London, quant trader at Queen's Tower Exchange, and a two-time hackathon winner building voice agents and trading research.">
+<meta name="theme-color" content="#1F2EDB">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%231F2EDB%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2714%27 fill=%27%23FFD43B%27/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"CMU Serif";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cmu-serif-500-roman.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-500-roman.woff2) format("woff2")}
+@font-face{font-family:"CMU Serif";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cmu-serif-500-italic.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-500-italic.woff2) format("woff2")}
+@font-face{font-family:"CMU Serif";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/cmu-serif-700-roman.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2) format("woff2")}
+@font-face{font-family:"CMU Bright";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cmu-bright-500-roman.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-bright-500-roman.woff2) format("woff2")}
+@font-face{font-family:"CMU Bright";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cmu-bright-500-italic.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-bright-500-italic.woff2) format("woff2")}
+@font-face{font-family:"CMU Bright";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cmu-bright-600-roman.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-bright-600-roman.woff2) format("woff2")}
+/* Plan: the portfolio as a hypothesis test. Cobalt poster ground, paper reading sections, one yellow accent for the critical region. Set in Computer Modern, the face of his LaTeX CV. */
+:root{color-scheme:light dark;--paper:light-dark(#F7F7F2,#0B0F2C);--paper2:light-dark(#ECEDE6,#141A45);--ink:light-dark(#0E1135,#E9EBF8);--soft:light-dark(#4A4F78,#AEB4DE);--rule:light-dark(#D6D8E3,#283063);--cobalt:light-dark(#1F2EDB,#1A27B6);--cobalt2:light-dark(#1724B5,#131D93);--on:#F5F6FF;--peri:#BEC5FF;--sig:#FFD43B;--deep:#0E1135;--serif:"CMU Serif","Latin Modern Roman","Computer Modern Serif",Georgia,"Times New Roman",serif;--sans:"CMU Bright","Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--g:max(5vw,16px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+p,ul,ol,dl,dd,figure{margin:0}
+a{color:inherit;text-underline-offset:3px}
+.wrap{width:min(1240px,100% - 2*var(--g));margin-inline:auto}
+.band{padding-block:clamp(72px,9vw,136px)}
+.cob{background:var(--cobalt);color:var(--on)}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:6px}
+.cob :focus-visible,.nav :focus-visible,.hero :focus-visible{outline-color:var(--sig)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform .16s cubic-bezier(.2,.7,.2,1),background-color .16s,border-color .16s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(0) scale(.97);transition-duration:.06s}
+.btn.y{background:var(--sig);color:var(--deep)}.btn.y:hover{box-shadow:0 10px 24px -12px rgb(255 212 59/.9)}
+.btn.o{border-color:rgb(245 246 255/.5);color:var(--on);background:transparent}.btn.o:hover{border-color:var(--on);background:rgb(255 255 255/.07)}
+.btn.c{background:var(--cobalt);color:var(--on)}.btn.c:hover{box-shadow:0 10px 24px -12px var(--cobalt)}
+.btn.l{border-color:var(--rule);color:var(--ink);background:transparent}.btn.l:hover{border-color:var(--ink)}
+.u{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .25s cubic-bezier(.2,.7,.2,1);padding-bottom:2px}.u:hover{background-size:100% 1.5px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;z-index:50;background:var(--sig);color:var(--deep);padding:12px 16px;border-radius:8px;font-weight:600}.skip:focus{top:12px}
+.band{position:relative;overflow:clip}.band>.wrap{position:relative;z-index:1}
+.ghost{position:absolute;right:max(3vw,10px);top:clamp(24px,4vw,64px);z-index:0;font:500 clamp(150px,24vw,380px)/.8 var(--serif);color:transparent;-webkit-text-stroke:1.5px var(--rule);pointer-events:none;user-select:none;white-space:nowrap;will-change:transform}
+.cob .ghost{-webkit-text-stroke-color:rgb(190 197 255/.3)}.ghost sub{font-size:.45em}
+[data-tilt]{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
+[data-tilt]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(440px circle at var(--mx,50%) var(--my,50%),rgb(255 255 255/.14),transparent 55%);opacity:var(--go,0);transition:opacity .35s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<style>
+.nav{position:sticky;top:0;z-index:30;background:var(--cobalt);color:var(--on);border-bottom:1px solid rgb(255 255 255/.14)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{font:500 21px/1 var(--serif);text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.brand .mk{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sig);color:var(--deep);font:italic 500 17px/1 var(--serif)}
+.nav ul{display:flex;gap:2px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav ul a{display:flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;border-radius:8px;font-size:16px;white-space:nowrap;color:var(--peri);position:relative;transition:color .15s}
+.nav ul a:hover{color:var(--on)}
+.nav ul a.on{color:var(--on)}.nav ul a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:2px;border-radius:2px;background:var(--sig)}
+@media(max-width:720px){.brand .nm{display:none}.nav .wrap{gap:8px}.nav ul a{padding:0 9px;font-size:15px}}
+</style>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Sanjiv Karthikeyan, back to top"><span class="mk" aria-hidden="true">sk</span><span class="nm">Sanjiv Karthikeyan</span></a>
+    <ul>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#record">Record</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+<style>
+.hero{position:relative;overflow:clip;background-color:var(--cobalt);color:var(--on);min-height:calc(100svh - 64px);display:grid;align-items:center;padding-block:clamp(36px,5vw,72px) clamp(48px,6vw,84px);background-image:linear-gradient(rgb(255 255 255/.055) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.055) 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px}
+.glow{position:absolute;left:0;top:0;width:800px;height:800px;border-radius:50%;background:radial-gradient(closest-side,rgb(140 158 255/.4),rgb(140 158 255/.13) 55%,transparent);pointer-events:none;transform:translate3d(calc(66vw - 400px),-30px,0);will-change:transform}
+.glyphs{position:absolute;inset:0;pointer-events:none;user-select:none}
+@media(max-width:980px){.glyphs{opacity:.55}}
+.glyphs span{position:absolute;font-family:var(--serif);font-style:italic;color:var(--peri);white-space:nowrap;will-change:transform;line-height:1}
+.glyphs sup{font-size:.55em}.glyphs sub{font-size:.6em;font-style:normal}
+.hero-in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,4.4vw,72px);align-items:center}
+.hcopy{container-type:inline-size}
+.h0{font:italic 500 clamp(19px,1.7vw,23px)/1.3 var(--serif);color:var(--peri);margin-bottom:20px}
+.h0 sub{font-size:.7em;font-style:normal}
+.hero h1{font-size:clamp(50px,7.2vw,118px);font-size:min(18.4cqi,118px);line-height:.9;letter-spacing:-.028em;margin-bottom:30px;perspective:700px;cursor:default}
+.hero h1>span{display:block;transform-style:preserve-3d;white-space:nowrap}
+.ch{display:inline-block;transition:transform .45s cubic-bezier(.2,.7,.2,1);transform-origin:50% 85%}
+.lede{font-size:clamp(17px,1.3vw,19px);max-width:31em}
+.facts{list-style:none;padding:0;margin:26px 0 34px;display:grid;gap:10px;font-size:16px;color:var(--peri)}
+.facts li{display:flex;gap:12px;align-items:baseline}
+.facts li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--sig);flex:none;transform:translateY(-1px)}
+.facts b{color:var(--on);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.board{display:grid;gap:14px}
+.scene{perspective:1100px;perspective-origin:50% 35%}
+.cv{position:relative;aspect-ratio:10/8;transform-style:preserve-3d;transform:rotateX(var(--rx,5deg)) rotateY(var(--ry,-7deg));will-change:transform}
+.cv>*{position:absolute;inset:0;width:100%;height:100%;border-radius:22px}
+.glass{background:linear-gradient(180deg,rgb(8 16 120/.48),rgb(8 16 120/.24));border:1px solid rgb(190 197 255/.3);box-shadow:inset 0 1px 0 rgb(255 255 255/.12),0 60px 90px -44px rgb(4 8 60/.85);transform:translateZ(-30px);pointer-events:none}
+.cv canvas{display:block}
+#gb{cursor:crosshair;touch-action:manipulation}
+.sheen{transform:translateZ(32px);pointer-events:none;border:1px solid rgb(255 255 255/.1);background:linear-gradient(112deg,transparent 30%,rgb(255 255 255/.09) 45%,rgb(255 255 255/.025) 56%,transparent 70%) var(--gx,50%) 0/260% 100% no-repeat}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:rgb(4 10 90/.35);border:1px solid rgb(190 197 255/.28)}
+.seg button{min-height:40px;padding:0 15px;border-radius:999px;border:0;background:transparent;color:var(--peri);font:600 15px/1 var(--sans);cursor:pointer;transition:background-color .18s,color .18s}
+.seg button:hover{color:var(--on)}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--deep)}
+.mini{display:flex;gap:8px;flex-wrap:wrap}
+.mini button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgb(190 197 255/.4);background:transparent;color:var(--on);font:600 15px/1 var(--sans);cursor:pointer;transition:transform .16s,border-color .16s,background-color .16s}
+.mini button:hover{transform:translateY(-2px);border-color:var(--on)}.mini button:active{transform:scale(.97)}
+.read{display:grid;gap:4px;font-size:15px;line-height:1.45;color:var(--peri);min-height:3.2em}
+.read b{color:var(--on);font-weight:600}
+.read .v{color:var(--on);font-weight:600}.read .v.rej{color:var(--sig)}
+.note{font-size:14px;color:var(--peri);max-width:46em}
+.in{animation:rise .62s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+.fade{animation:fade .8s ease-out both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(var(--y,18px))}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:980px){.hero{min-height:0}.hero-in{grid-template-columns:minmax(0,1fr)}.lede{max-width:36em}}
+@media(max-width:560px){.cv{aspect-ratio:1/1.08}.seg button{padding:0 12px}}
+</style>
+<header class="hero" id="top">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="glyphs" id="glyphs" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <div class="hcopy">
+      <p class="h0 fade" style="--d:40ms"><i>H</i><sub>0</sub> : the wins were luck.</p>
+      <h1 class="in" style="--y:40px" id="name" aria-label="Sanjiv Karthikeyan"><span aria-hidden="true">Sanjiv</span><span aria-hidden="true">Karthikeyan</span></h1>
+      <p class="lede in" style="--d:130ms;--y:20px">I study Economics, Finance and Data Science at Imperial College London and trade on Queen's Tower Exchange. I build voice agents, trading research and the tools my hackathon team builds with.</p>
+      <ul class="facts in" style="--d:230ms;--y:12px">
+        <li><span><b>Won Build Circuit 2026</b>, Voice and Video Agents track</span></li>
+        <li><span><b>Won Imperial AI Hack 2026</b>, Vision, Voice and Language stream</span></li>
+        <li><span><b>One of 8 first-years</b> selected for QTE, under 5% acceptance</span></li>
+      </ul>
+      <div class="acts in" style="--d:300ms;--y:10px">
+        <a class="btn y" href="#work">See the work</a>
+        <a class="btn o" href="#contact">Get in touch</a>
+      </div>
+    </div>
+    <figure class="board fade" style="--d:90ms" aria-labelledby="gb-cap">
+      <div class="scene">
+        <div class="cv" id="cvwrap">
+          <div class="glass"></div>
+          <canvas id="gb" role="img" aria-label="Galton board: balls fall through fourteen rows of pegs into fifteen bins and build a bell curve. The outer three bins on each side, where z is beyond 1.96, are the critical region and glow yellow."></canvas>
+          <div class="sheen" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="seg" role="group" aria-label="Market regime">
+          <button type="button" data-r="calm" aria-pressed="false">Calm</button>
+          <button type="button" data-r="normal" aria-pressed="true">Normal</button>
+          <button type="button" data-r="wild" aria-pressed="false">Wild</button>
+        </div>
+        <div class="mini">
+          <button type="button" id="gb-pause">Pause</button>
+          <button type="button" id="gb-drop">Drop 100</button>
+          <button type="button" id="gb-clear">Clear</button>
+        </div>
+      </div>
+      <div class="read" id="gb-read" aria-live="polite"><span>Collecting balls…</span></div>
+      <p class="note" id="gb-cap">CriticalRegion is my GitHub name: the tail of a distribution, where chance stops being a good explanation. Switch the regime and watch the test notice. Move your pointer to tilt the board, and click it to pour.</p>
+    </figure>
+  </div>
+</header>
+</header>
+
+<style>
+.paper{background:var(--paper);color:var(--ink)}
+.head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,64px);align-items:end;margin-bottom:clamp(32px,4vw,52px)}
+.head h2{font-size:clamp(36px,4.3vw,58px);line-height:1.04}
+.head p{color:var(--soft);max-width:34em}
+.cob .head p{color:var(--peri)}
+@media(max-width:860px){.head{grid-template-columns:minmax(0,1fr)}}
+.chartbox{position:relative;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:18px 0 6px;margin-bottom:36px}
+#chart{display:block;width:100%;overflow:visible}
+#chart .ax{stroke:var(--ink);stroke-width:1}
+#chart .tk{stroke:var(--ink);stroke-width:1}
+#chart .tl{fill:var(--soft);font:500 13px var(--sans)}
+#chart .an{fill:var(--soft);font:italic 500 14px var(--serif)}
+#chart .gd{stroke:var(--rule);stroke-dasharray:3 4}
+#chart .st{fill:none;stroke:var(--cobalt);stroke-width:2.5;stroke-linejoin:round}
+#chart .ar{fill:var(--cobalt);opacity:.07}
+#chart .pt circle{fill:var(--paper);stroke:var(--cobalt);stroke-width:2.5;transition:r .18s}
+#chart .pt.w circle{fill:var(--sig);stroke:var(--deep)}
+#chart .pt text{fill:var(--ink);font:600 13.5px var(--sans);transition:fill .15s}
+#chart .pt:hover circle,#chart .pt:focus-visible circle{r:9}
+#chart .pt:hover text{fill:var(--cobalt)}
+#chart .pt.dim{opacity:.22}
+#chart .pt{cursor:pointer;outline:none}
+#chart .pt:focus-visible text{text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.chip span{font-weight:500;opacity:.6;font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.proj{border-top:1px solid var(--rule)}
+.proj:last-child{border-bottom:1px solid var(--rule)}
+.proj summary{list-style:none;display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,290px) 32px;gap:24px;align-items:start;padding:24px 10px;cursor:pointer;border-radius:12px;transition:background-color .15s}
+.proj summary::-webkit-details-marker{display:none}
+.proj summary:hover{background:var(--paper2)}
+.when{color:var(--soft);font-size:15px;padding-top:6px;font-variant-numeric:tabular-nums}
+.ttl b{display:block;font:500 clamp(25px,2.3vw,31px)/1.08 var(--serif)}
+.ttl span{display:block;color:var(--soft);margin-top:7px;max-width:56ch}
+.res{font-size:15px;line-height:1.4;padding-top:5px;font-weight:600}
+.res small{display:block;font-size:14px;font-weight:500;color:var(--soft);margin-top:3px}
+.res.win{padding-left:18px;position:relative}
+.res.win::before{content:"";position:absolute;left:0;top:11px;width:10px;height:10px;border-radius:50%;background:var(--sig);box-shadow:0 0 0 1.5px var(--deep)}
+.chev{width:32px;height:32px;border-radius:50%;border:1px solid var(--rule);position:relative;margin-top:2px;transition:transform .25s cubic-bezier(.2,.7,.2,1),background-color .15s}
+.chev::before,.chev::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:var(--ink);translate:-50% -50%}
+.chev::after{rotate:90deg}
+.proj[open] .chev{transform:rotate(45deg);background:var(--paper2)}
+.pbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:clamp(24px,3.4vw,48px);padding:4px 10px 40px 130px}
+.pbody ul{padding-left:1.1em;display:grid;gap:10px;max-width:66ch}
+.pbody li::marker{color:var(--cobalt)}
+.stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.stack span{font-size:14px;line-height:1;padding:7px 10px;border-radius:6px;background:var(--paper2);color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px;font-weight:600}
+.links a{color:var(--cobalt)}
+.links .pv{color:var(--soft);font-weight:500;font-size:15px}
+.flow{position:relative;align-self:start;background:var(--cobalt);color:var(--on);border-radius:18px;padding:24px 22px;--rh:0px}
+.flow figcaption{font:italic 500 15px var(--serif);color:var(--peri);margin-bottom:16px}
+.steps{position:relative}
+.flow ol{list-style:none;padding:0;display:grid;gap:15px}
+.flow li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:14px;position:relative}
+.flow li::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--cobalt);border:2px solid var(--peri);margin-top:4px;position:relative;z-index:1}
+.flow li:last-child::before{background:var(--sig);border-color:var(--sig)}
+.flow b{display:block;font:500 18px/1.2 var(--serif)}
+.flow small{display:block;color:var(--peri);font-size:14px;line-height:1.35;margin-top:2px}
+.rail{position:absolute;left:6px;top:11px;width:2px;height:var(--rh);background:rgb(190 197 255/.4)}
+.pulse{position:absolute;left:-4px;top:0;width:10px;height:10px;border-radius:50%;background:var(--sig);box-shadow:0 0 0 5px rgb(255 212 59/.22);opacity:0;translate:0 -5px}
+.proj[open] .pulse{animation:run 2.4s cubic-bezier(.45,0,.55,1) .35s 3}
+@keyframes run{0%{top:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+.tip{position:absolute;z-index:5;max-width:280px;background:var(--ink);color:var(--paper);border-radius:12px;padding:12px 14px;box-shadow:0 18px 40px -18px rgb(14 17 53/.7);pointer-events:none;opacity:0;transform:translateY(6px) scale(.97);transition:opacity .16s,transform .22s cubic-bezier(.2,.7,.2,1)}
+.tip.on{opacity:1;transform:none}
+.tip b{display:block;font:500 19px/1.2 var(--serif)}.tip span{display:block;font-size:14px;line-height:1.35;margin-top:4px;font-weight:600}.tip small{display:block;font-size:13px;line-height:1.35;opacity:.75;margin-top:3px}
+.flow figcaption,.flow .steps{transition:transform .4s cubic-bezier(.2,.7,.2,1)}.flow figcaption{transform:translateZ(calc(var(--go,0)*16px))}.flow .steps{transform:translateZ(calc(var(--go,0)*34px))}
+.verdict{margin-top:36px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:baseline;font:italic 500 clamp(22px,2.2vw,28px)/1.3 var(--serif)}
+.verdict span{font:500 16px/1.5 var(--sans);color:var(--soft)}
+.verdict strong{font:inherit}
+.verdict sub{font-size:.62em;font-style:normal}
+code{font:500 .9em/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--paper2);padding:2px 5px;border-radius:4px}
+@media(max-width:900px){.proj summary{grid-template-columns:minmax(0,1fr) 32px;gap:6px 16px}.when{grid-column:1;grid-row:1;padding-top:0}.ttl{grid-column:1}.res{grid-column:1}.chev{grid-column:2;grid-row:1/span 3}.pbody{grid-template-columns:minmax(0,1fr);padding:0 10px 36px}}
+</style>
+<section class="band paper" id="work" aria-labelledby="work-h">
+  <span class="ghost" data-par=".22" aria-hidden="true">13</span>
+  <div class="wrap">
+    <div class="head">
+      <h2 id="work-h">Thirteen builds since June 2025, including seven hackathons in twenty days</h2>
+      <p>Each step is one build. The line is flat through my A-level year, then climbs: from 14 November to 3 December I built at seven hackathons and won two of them. Click a point, or open any row, for how it works.</p>
+    </div>
+    <div class="chartbox"><svg id="chart" role="img" aria-label="Step chart of cumulative builds from June 2025 to December 2026. Three builds in summer 2025, flat through the A-level year, two in mid 2026, then eight between 14 November and 3 December 2026."></svg></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter projects"></div>
+    <div id="plist"></div>
+    <p class="verdict"><strong>Thirteen observations in: reject <i>H</i><sub>0</sub>.</strong><span>Two track wins and a top-10 finish from eight hackathons.</span></p>
+  </div>
+</section>
+
+<style>
+.tgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,3.6vw,56px);align-items:start}
+.feat{position:relative;background:var(--cobalt2);border:1px solid rgb(190 197 255/.26);border-radius:0 24px 24px 24px;padding:clamp(26px,2.8vw,38px);margin-top:30px}
+.tab{position:absolute;top:-31px;left:-1px;height:31px;display:flex;align-items:center;background:var(--cobalt2);border:1px solid rgb(190 197 255/.26);border-bottom:0;border-radius:12px 12px 0 0;padding:2px 18px 0;font:italic 500 15px/1 var(--serif);color:var(--peri)}
+.feat h3{font-size:clamp(30px,3vw,42px);margin-bottom:12px;max-width:11em}
+.feat>p{color:var(--peri);max-width:40em;line-height:1.8}
+.stamp{position:absolute;top:26px;right:clamp(16px,3vw,34px);padding:9px 14px 6px;border:3px solid var(--sig);border-radius:6px;color:var(--sig);font:700 clamp(16px,1.6vw,21px)/1 var(--serif);letter-spacing:.07em;transform:translateZ(70px) rotate(-11deg);pointer-events:none;opacity:.94;box-shadow:inset 0 0 0 2px rgb(255 212 59/.22),0 0 0 2px rgb(255 212 59/.08)}
+.stamp.slam{animation:slam .5s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes slam{0%{opacity:0;transform:translateZ(70px) rotate(-20deg) scale(2.4)}60%{opacity:1}100%{opacity:.94;transform:translateZ(70px) rotate(-11deg) scale(1)}}
+.rd{display:inline-block;width:var(--w,6ch);height:.9em;vertical-align:-.1em;background:#04061A;border-radius:2px;cursor:help;overflow:hidden;white-space:nowrap;font:600 .74em/.9em ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--sig);text-align:left;box-shadow:inset 0 0 0 1px rgb(255 255 255/.07);transform-origin:50% 50%}
+.rd:hover{animation:jig .34s linear}
+.rd.flip{animation:flip .6s cubic-bezier(.3,.7,.3,1)}
+@keyframes jig{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px) rotate(-1.5deg)}40%{transform:translateX(3px) rotate(1.5deg)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes flip{from{transform:perspective(300px) rotateX(0)}to{transform:perspective(300px) rotateX(360deg)}}
+.quip{position:fixed;z-index:60;left:0;top:0;pointer-events:none;background:var(--sig);color:var(--deep);font:600 14px/1.3 var(--sans);padding:8px 12px;border-radius:10px;box-shadow:0 14px 30px -12px rgb(0 0 0/.55);translate:-50% calc(-100% - 12px);opacity:0;transform:translateY(5px) scale(.96);transition:opacity .15s,transform .2s cubic-bezier(.2,.7,.2,1);white-space:nowrap}
+.quip.on{opacity:1;transform:none}
+#hub{display:block;width:100%;margin:26px 0 18px;overflow:visible;transform:translateZ(calc(var(--go,0)*40px));transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+#hub .ln{fill:none;stroke:rgb(190 197 255/.45);stroke-width:1.5;stroke-dasharray:5 6}
+#hub .p{fill:var(--cobalt);stroke:rgb(190 197 255/.55);stroke-width:1.2}
+#hub .hb .p{fill:var(--sig);stroke:none}
+#hub .bar{fill:#04061A}
+#hub .pl{fill:var(--sig)}
+.fl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;font-size:15.5px;line-height:1.5;transform:translateZ(calc(var(--go,0)*18px));transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.fl li{padding-top:12px;border-top:1px solid rgb(190 197 255/.25)}
+.fl b{display:block;font:500 28px/1.15 var(--serif);color:var(--sig);margin-bottom:4px}
+.fl li>span{color:var(--peri)}
+.decl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:26px;padding-top:22px;border-top:1px solid rgb(190 197 255/.25)}
+.decl p{font:italic 500 17px/1.4 var(--serif);color:var(--peri);min-height:1.4em;flex:1 1 220px}
+.decl .btn:disabled{opacity:.6;cursor:default;transform:none}
+.tlist{display:grid}
+.tool{display:grid;grid-template-columns:86px minmax(0,1fr);gap:18px;padding:24px 0;border-top:1px solid rgb(190 197 255/.25)}
+.tool:last-child{border-bottom:1px solid rgb(190 197 255/.25)}
+.tool .n{font:500 42px/1 var(--serif);color:var(--sig);font-variant-numeric:lining-nums;white-space:nowrap}
+.tool .n small{display:block;font:500 13px/1.3 var(--sans);color:var(--peri);margin-top:8px;white-space:normal}
+.tool h3{font-size:25px;margin-bottom:6px}
+.tool p{color:var(--peri);font-size:16px;line-height:1.8}
+.tool .pv{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--peri)}
+.tool .pv::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--sig)}
+@media(max-width:980px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.fl{grid-template-columns:minmax(0,1fr)}.stamp{top:18px}}
+</style>
+<section class="band cob" id="tools" aria-labelledby="tools-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="tools-h">I build the tools my team builds with. The details are classified.</h2>
+      <p>Three of us enter hackathons together, each running a coding agent. These are what our agents run on, so this section has been through legal. Hover or tap the black bars at your own risk.</p>
+    </div>
+    <div class="tgrid">
+      <article class="feat" data-tilt="3" id="dossier">
+        <span class="tab">Case file 05</span>
+        <span class="stamp" id="stamp" aria-hidden="true">CLASSIFIED</span>
+        <h3>Claudhino's harnesses</h3>
+        <p>A hackathon harness for teams of one to four, each running their own coding agent. It <span class="rd" style="--w:5ch" role="img" aria-label="redacted"></span> with <span class="rd" style="--w:4ch" role="img" aria-label="redacted"></span>, <span class="rd" style="--w:6ch" role="img" aria-label="redacted"></span> with <span class="rd" style="--w:6ch" role="img" aria-label="redacted"></span>, watches the clock, and coordinates the team through <span class="rd" style="--w:13ch" role="img" aria-label="redacted"></span>, so our agents share <span class="rd" style="--w:6ch" role="img" aria-label="redacted"></span>, not <span class="rd" style="--w:12ch" role="img" aria-label="redacted"></span>.</p>
+        <svg id="hub" role="img" aria-label="Architecture diagram with every label redacted: several agents send events to one hub, which draws on two other sources."></svg>
+        <ul class="fl">
+          <li><b>1,<span class="rd" style="--w:3.5ch" role="img" aria-label="redacted"></span>+</b><span>end-to-end tests in CI. The rest of this number is classified.</span></li>
+          <li><b>1 to 4</b><span>people per team, each with their own agent</span></li>
+          <li><b>Night <span class="rd" style="--w:5.2ch" role="img" aria-label="redacted"></span></b><span>what the agents get up to while we sleep</span></li>
+          <li><b><span class="rd" style="--w:5.2ch" role="img" aria-label="redacted"></span>-me</b><span>scores the project the way the judges will see it</span></li>
+        </ul>
+        <div class="decl">
+          <button type="button" class="btn y" id="declass">Request declassification</button>
+          <p id="declmsg" aria-live="polite">Peek attempts so far: 0</p>
+        </div>
+      </article>
+      <div class="tlist">
+        <article class="tool"><p class="n">1<span class="rd" style="--w:2.3ch" role="img" aria-label="redacted"></span><small>registry entries</small></p><div><h3>Hack-Design</h3><p>A shared design registry of <span class="rd" style="--w:11ch" role="img" aria-label="redacted"></span> components, re-skinned onto one <span class="rd" style="--w:12ch" role="img" aria-label="redacted"></span> with <span class="rd" style="--w:5ch" role="img" aria-label="redacted"></span> accessible themes. Every screen we demo starts here.</p><span class="pv">Clearance: teammates only</span></div></article>
+        <article class="tool"><p class="n"><span class="rd" style="--w:2.3ch" role="img" aria-label="redacted"></span><small>design guides</small></p><div><h3>UI-Harness</h3><p>One command reads what you want done to a screen and <span class="rd" style="--w:20ch" role="img" aria-label="redacted"></span>. This site was built with it. That's all you get.</p><span class="pv">Clearance: teammates only</span></div></article>
+        <article class="tool"><p class="n"><span class="rd" style="--w:2.3ch" role="img" aria-label="redacted"></span><small>advisor lenses</small></p><div><h3>Founder mode</h3><p>Ask it a founder question and it picks the room: <span class="rd" style="--w:10ch" role="img" aria-label="redacted"></span>, <span class="rd" style="--w:8ch" role="img" aria-label="redacted"></span>, or a boardroom with its own devil's advocate.</p><span class="pv">Clearance: teammates only</span></div></article>
+        <article class="tool"><p class="n"><span class="rd" style="--w:2.3ch" role="img" aria-label="redacted"></span><small>deep briefs</small></p><div><h3>Hack-Ideas</h3><p>The team's idea bank, ranked over <span class="rd" style="--w:4ch" role="img" aria-label="redacted"></span> rounds, with research on what <span class="rd" style="--w:11ch" role="img" aria-label="redacted"></span> have in common.</p><span class="pv">Clearance: teammates only</span></div></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.role{display:grid;grid-template-columns:190px minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:clamp(28px,3vw,40px) 0;border-top:1px solid var(--rule)}
+.role .meta{color:var(--soft);font-size:15px;line-height:1.5;padding-top:6px}
+.role .meta b{display:block;color:var(--ink);font-weight:600}
+.role h3{font-size:clamp(27px,2.6vw,36px)}
+.role .org{color:var(--soft);margin-top:6px}
+.role ul{padding-left:1.1em;display:grid;gap:9px;margin-top:18px;max-width:68ch}
+.role li::marker{color:var(--cobalt)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 28px;margin-top:24px}
+.figs div{border-left:2px solid var(--cobalt);padding-left:14px}
+.figs b{display:block;font:500 clamp(34px,3.4vw,46px)/1 var(--serif);color:var(--cobalt);font-variant-numeric:lining-nums}
+.figs span{display:block;font-size:15px;line-height:1.4;color:var(--soft);margin-top:6px}
+.insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px);border-top:1px solid var(--rule)}
+.insights article{padding:26px 0;border-bottom:1px solid var(--rule)}
+.insights .k{color:var(--soft);font-size:15px}
+.insights h3{font-size:25px;margin:4px 0 8px}
+.insights p:last-child{max-width:60ch}
+.sub{font:500 clamp(28px,3vw,40px)/1.1 var(--serif);margin:clamp(56px,7vw,96px) 0 26px}
+.edu{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px)}
+.edu h3{font-size:clamp(26px,2.4vw,32px)}
+.edu .k{color:var(--soft);margin-top:4px}
+.mods{columns:2;column-gap:28px;padding:0;list-style:none;margin-top:20px;font-size:16px}
+.mods li{break-inside:avoid;padding:7px 0;border-top:1px solid var(--rule)}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 14px}
+.grades div{border-top:2px solid var(--cobalt);padding-top:10px}
+.grades b{display:block;font:500 clamp(40px,4vw,56px)/1 var(--serif);color:var(--cobalt)}
+.grades span{font-size:14px;color:var(--soft)}
+.lead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,3vw,48px)}
+.lead article{padding:22px 0;border-top:1px solid var(--rule)}
+.lead h3{font-size:23px;margin:4px 0 8px}
+.lead .k{color:var(--soft);font-size:15px}
+.stackt{display:grid;grid-template-columns:200px minmax(0,1fr);border-top:1px solid var(--rule)}
+.stackt dt,.stackt dd{padding:14px 0;border-bottom:1px solid var(--rule)}
+.stackt dt{font:italic 500 19px/1.4 var(--serif)}
+@media(max-width:860px){.role{grid-template-columns:minmax(0,1fr)}.role .meta{padding-top:0}.insights,.edu,.lead{grid-template-columns:minmax(0,1fr)}.stackt{grid-template-columns:minmax(0,1fr)}.stackt dt{border-bottom:0;padding-bottom:0}}
+@media(max-width:480px){.mods{columns:1}}
+</style>
+<section class="band paper" id="experience" aria-labelledby="exp-h">
+  <span class="ghost" data-par=".2" aria-hidden="true">1.84</span>
+  <div class="wrap">
+    <div class="head">
+      <h2 id="exp-h">Quant research at QTE, data science at Greentrend, and four insight programmes</h2>
+      <p>I joined Queen's Tower Exchange in my first term at Imperial, and have interned in data science at Greentrend since July 2025.</p>
+    </div>
+
+    <article class="role">
+      <p class="meta"><b>Oct 2026 to now</b>Imperial College London</p>
+      <div>
+        <h3>Quant trader and researcher</h3>
+        <p class="org">Queen's Tower Exchange, Imperial's financial-markets simulation running on live market data</p>
+        <div class="figs">
+          <div><b>8</b><span>first-years selected, under 5% acceptance</span></div>
+          <div><b>1.84</b><span>backtested Sharpe ratio after fees, stat-arb pairs</span></div>
+          <div><b>−28%</b><span>backtested maximum drawdown with a regime filter</span></div>
+        </div>
+        <ul>
+          <li>Researched statistical-arbitrage pairs in Python with statsmodels: cointegration tests (Engle–Granger, Johansen) and mean reversion modelled by Ornstein–Uhlenbeck half-life.</li>
+          <li>Built a 3-state Gaussian HMM (hmmlearn) and a streaming CUSUM filter that detect regime shifts and trigger reduce-only orders inside a 150 ms gateway latency budget, cutting backtested maximum drawdown by 28%.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="role">
+      <p class="meta"><b>Jul 2025 to now</b>London, hybrid</p>
+      <div>
+        <h3>Data science intern</h3>
+        <p class="org">Greentrend</p>
+        <div class="figs">
+          <div><b>68% → 94%</b><span>extraction accuracy on unstructured invoices</span></div>
+          <div><b>40%</b><span>less manual accounting effort, internal estimate</span></div>
+        </div>
+        <ul>
+          <li>Built an automated invoice-parsing engine with OpenCV, Tesseract OCR and spaCy, with custom regex validation.</li>
+          <li>Pitched the product to senior developers and worked on its AWS deployment (Lambda and S3) to automate purchase-order reconciliation.</li>
+        </ul>
+      </div>
+    </article>
+
+    <div class="insights">
+      <article><p class="k">Aug to Sep 2025, London</p><h3>Mastercard, machine learning insight</h3><p>Presented a proposed low-latency, gradient-boosted fraud-detection pipeline to senior engineering leads, scoping a sub-8 ms inference target for high-volume payment streams.</p></article>
+      <article><p class="k">Aug 2025, Birmingham</p><h3>HSBC, commercial banking insight</h3><p>Shadowed the SME Digital Commercialisation team as they used onboarding telemetry across 15,000+ business accounts, and led a five-person cohort to first place in the business-case competition with a Gen-Z acquisition campaign.</p></article>
+      <article><p class="k">Jul 2025, Osterley</p><h3>Sky, technology insight</h3><p>Sat in on Agile sprint cycles and backlog grooming, and found entry-level web and network risks across five simulated scenarios in a cybersecurity workshop.</p></article>
+      <article><p class="k">Apr 2025, London</p><h3>EY, sustainability consulting insight</h3><p>Weighed ESG initiatives for a simulated client across a £500k budget, balancing capex against projected carbon offsets, and co-delivered a decarbonisation roadmap to EY consultants and managers.</p></article>
+    </div>
+
+    <h3 class="sub">Education</h3>
+    <div class="edu">
+      <article>
+        <h3>Imperial College London</h3>
+        <p class="k">BSc Economics, Finance and Data Science, Sep 2026 to now</p>
+        <ul class="mods" aria-label="Year 1 modules">
+          <li>Mathematical Foundations</li><li>Probability and Statistics</li><li>Introduction to Data Science</li><li>Data Structures and Algorithms</li><li>Microeconomics 1</li><li>Macroeconomics 1</li><li>Accounting</li><li>Big Issues in Economics and Finance</li>
+        </ul>
+        <p class="k" style="margin-top:16px">Member of the Imperial Algorithmic Trading Society.</p>
+      </article>
+      <article>
+        <h3>Wilson's Grammar School</h3>
+        <p class="k">A levels, 2024 to 2026</p>
+        <div class="grades">
+          <div><b>A*</b><span>Maths</span></div>
+          <div><b>A*</b><span>Physics</span></div>
+          <div><b>A</b><span>Economics</span></div>
+          <div><b>A</b><span>Further Maths</span></div>
+        </div>
+        <p>11 grade 9s at GCSE, including Maths, English Language and English Literature, and an A in AS Design Technology.</p>
+      </article>
+    </div>
+
+    <h3 class="sub">Leading</h3>
+    <div class="lead">
+      <article><p class="k">Sep 2024 to Jun 2026</p><h3>Head of Let's Explore Investment Society</h3><p>Ran weekly stock-market seminars and a school-wide simulated investment competition with 200+ players.</p></article>
+      <article><p class="k">Sep 2025 to Jun 2026</p><h3>House prefect</h3><p>Looked after a house of 300 students, gave termly speeches and led the house to the sports cup.</p></article>
+    </div>
+
+    <h3 class="sub">Stack</h3>
+    <dl class="stackt">
+      <dt>Languages</dt><dd>Python, SQL, TypeScript, JavaScript, HTML and CSS</dd>
+      <dt>Modelling</dt><dd>Cointegration, Ornstein–Uhlenbeck processes, hidden Markov models, ARIMA, backtesting; CNNs, LSTMs, Transformers, LLM fine-tuning and quantisation</dd>
+      <dt>Libraries</dt><dd>PyTorch, statsmodels, hmmlearn, scikit-learn, pandas, NumPy, OpenCV, spaCy, MNE-Python, FastAPI, React, Next.js, Supabase</dd>
+      <dt>Tools</dt><dd>Git, Claude Code, AWS Lambda and S3, Vercel, Replit, llama.cpp, Jupyter</dd>
+    </dl>
+  </div>
+</section>
+
+<style>
+.rgrid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(32px,4.4vw,72px);align-items:start}
+.awards{list-style:none;padding:0}
+.awards li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid rgb(190 197 255/.26)}
+.awards li:last-child{border-bottom:1px solid rgb(190 197 255/.26)}
+.awards .y{font:500 18px/1.4 var(--serif);color:var(--peri)}
+.awards b{display:block;font:500 22px/1.25 var(--serif)}
+.awards span{color:var(--peri);font-size:15.5px}
+.awards .w b::after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sig);margin-left:10px;vertical-align:.12em}
+.race{position:relative;background:var(--paper);color:var(--ink);border-radius:24px;padding:clamp(22px,2.8vw,34px);box-shadow:0 40px 80px -44px rgb(4 8 60/.8)}
+.race h3{font-size:clamp(28px,2.6vw,36px)}
+.race .k{color:var(--soft);margin-top:6px;max-width:36em}
+.race .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+.race .seg{background:var(--paper2);border-color:var(--rule)}
+.race .seg button{color:var(--soft)}.race .seg button:hover{color:var(--ink)}
+.race .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.race .seg button:disabled{cursor:default}
+.clock{font:500 30px/1 var(--serif);font-variant-numeric:tabular-nums}
+.prob{font:500 clamp(46px,5.6vw,76px)/1 var(--serif);text-align:center;margin:26px 0 18px;font-variant-numeric:tabular-nums;min-height:1em;white-space:nowrap}
+#za{display:block;width:100%;font:500 28px/1 var(--serif);text-align:center;padding:14px;border:2px solid var(--rule);border-radius:14px;background:var(--paper);color:var(--ink);transition:border-color .15s}
+#za:focus{outline:none;border-color:var(--cobalt)}
+#za:disabled{opacity:.55}
+.tracks{display:grid;gap:12px;margin:22px 0 20px}
+.track{display:grid;grid-template-columns:104px minmax(0,1fr) 34px;gap:12px;align-items:center;font-size:15px}
+.track .bar{height:14px;border-radius:999px;background:var(--paper2);position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:var(--cobalt)}
+.track.g i{background:var(--ink)}
+.track b{font:500 20px/1 var(--serif);text-align:right;font-variant-numeric:tabular-nums}
+.race .rfoot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.race .msg{font:italic 500 18px/1.4 var(--serif);min-height:1.4em;margin-top:16px}
+.race .best{color:var(--soft);font-size:15px}
+@media(max-width:980px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.track{grid-template-columns:86px minmax(0,1fr) 30px;gap:8px}}
+</style>
+<section class="band cob" id="record" aria-labelledby="rec-h">
+  <span class="ghost" data-par=".22" aria-hidden="true">80</span>
+  <div class="wrap">
+    <div class="head">
+      <h2 id="rec-h">Two hackathon wins this term, and a Zetamac of 80</h2>
+      <p>Prizes, grants and the numbers I keep an eye on. Think you're quicker at mental arithmetic? Race my pace on the right.</p>
+    </div>
+    <div class="rgrid">
+      <ul class="awards">
+        <li class="w"><span class="y">2026</span><div><b>Build Circuit, Voice and Video Agents winner</b><span>£1,000 prize, one of three tracks at Deen Developers' application-only hackathon</span></div></li>
+        <li class="w"><span class="y">2026</span><div><b>Imperial AI Hack, Vision, Voice and Language winner</b><span>500-person, invite-only hackathon</span></div></li>
+        <li><span class="y">2026</span><div><b>Greenzyme research grant</b><span>For early-warning EEG seizure prediction</span></div></li>
+        <li><span class="y">2025</span><div><b>Templeton Scholarship Award</b><span>For research on hybrid neural networks in financial time series</span></div></li>
+        <li><span class="y">2025</span><div><b>UKMT Senior Mathematical Challenge, gold</b><span>UK Mathematics Trust</span></div></li>
+        <li><span class="y">2025</span><div><b>AI vs HI Hackathon, top 10</b><span>Real-time multiplayer Turing-test game</span></div></li>
+        <li><span class="y">Now</span><div><b>Lichess bullet 1900</b><span>One-minute chess, puzzle rating above 2000</span></div></li>
+        <li><span class="y">Now</span><div><b>Zetamac 80</b><span>Timed mental arithmetic, default 120-second settings</span></div></li>
+      </ul>
+
+      <div class="race" id="race" data-tilt="2">
+        <h3>Race my Zetamac</h3>
+        <p class="k">Zetamac's default game: addition and subtraction to 100, times tables to 12 × 100. Answers submit themselves. My 80 runs beside you as a pace line.</p>
+        <div class="top">
+          <div class="seg" role="group" aria-label="Race length" id="zlen">
+            <button type="button" data-s="120" aria-pressed="true">2 minutes</button>
+            <button type="button" data-s="30" aria-pressed="false">30 seconds</button>
+          </div>
+          <span class="clock" id="zt" aria-label="Time left">2:00</span>
+        </div>
+        <p class="prob" id="zq" aria-live="polite">Ready?</p>
+        <label class="vh" for="za">Your answer</label>
+        <input id="za" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Answer here" disabled>
+        <div class="tracks">
+          <div class="track"><span>You</span><div class="bar"><i id="ybar"></i></div><b id="ys">0</b></div>
+          <div class="track g"><span>My pace</span><div class="bar"><i id="gbar"></i></div><b id="gs">0</b></div>
+        </div>
+        <div class="rfoot">
+          <button type="button" class="btn c" id="zgo">Start the race</button>
+          <span class="best" id="zbest">Over 30 seconds my 80 scales to 20.</span>
+        </div>
+        <p class="msg" id="zmsg" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.contact .big{display:block;font:500 clamp(26px,5.4vw,72px)/1.05 var(--serif);letter-spacing:-.02em;color:var(--cobalt);text-decoration:none;overflow-wrap:anywhere;margin:28px 0 30px;width:fit-content;max-width:100%}
+.contact .big:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+.contact .row{display:flex;flex-wrap:wrap;gap:12px}
+.contact p.k{color:var(--soft);max-width:40em}
+</style>
+<section class="band paper contact" id="contact" aria-labelledby="ct-h">
+  <span class="ghost" data-par=".18" aria-hidden="true"><i>H</i><sub>1</sub></span>
+  <div class="wrap">
+    <h2 id="ct-h" style="font-size:clamp(40px,5vw,68px)">Say hello</h2>
+    <p class="k" style="margin-top:16px">Quant trading, research, voice agents or a hackathon team that needs a fourth: I'm happy to talk about any of them.</p>
+    <a class="big" href="mailto:sanjiv.karthikeyan@gmail.com" id="mail-text">sanjiv.karthikeyan@gmail.com</a>
+    <div class="row">
+      <button type="button" class="btn c" id="copy">Copy address</button>
+      <a class="btn l" href="https://github.com/CriticalRegion" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn l" href="https://uk.linkedin.com/in/sanjiv-karthikeyan-0347b82b0" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.foot{background:var(--cobalt);color:var(--peri);font-size:15px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;align-items:center;padding-block:28px}
+.foot a{color:var(--on)}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <span>Sanjiv Karthikeyan, London, 2026</span>
+    <span>Set in Computer Modern, like my CV. Built with a <a class="u" href="#tools">harness I can't talk about</a>.</span>
+    <a class="u" href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
+let reduce=RMQ.matches;
+
+/* ---------- projects ---------- */
+const P=[
+{id:'aftershock',name:'Aftershock',short:'Aftershock',date:'2026-11-28',when:'Nov 2026',lane:'voice',win:1,open:1,
+event:'Build Circuit 2026, Shoreditch',result:'Winner, Voice and Video Agents track, £1,000',
+line:"After an earthquake, voice agents account for every resident and get each displaced family to a safe bed, in their own language and in their warden's voice.",
+pts:["Built at Deen Developers' application-only, 12-hour hackathon, where teams were picked on idea quality and everything was built on the day. Team of three, 87 commits.",
+"A browser ElevenLabs voice agent runs the post-quake roll call in the building warden's consented, cloned voice, recording each resident as safe, injured or trapped, who is with them and what they need. Trapped residents go to a human-approved coordinator queue, and check-in works in 25 languages.",
+"The allocation engine places all displaced households jointly, not greedily: hard constraints first (capacity, step-free access, pets, transport), scarce rooms kept for households with no alternative, then proximity. Every proposal says why it fits and why each alternative lost.",
+"An atomic Postgres <code>hold_room()</code> makes double-booking impossible. When a provider withdraws a room, only the affected households are re-planned and stale instructions are invalidated; state streams to a live Leaflet map over Supabase Realtime under row-level security.",
+"Nine Supabase Edge Functions run a simulated 340-resident, 12-block district. Approved families get a lip-synced warden video (ElevenLabs TTS and VEED Fabric) in about a minute.",
+"Open-sourced with one-command provisioning, an offline fixture-driven demo mode, and unit tests on allocation and name matching."],
+stack:['TypeScript','React','Supabase','Postgres','ElevenLabs','VEED','Leaflet'],
+flow:[['Quake','simulated, 340 residents'],['Roll call','voice agent, 25 languages'],['Allocate','hard constraints first'],['Hold','atomic, no double-booking'],['Brief','lip-synced warden video']],
+links:[['Code on GitHub','https://github.com/CriticalRegion/aftershock']]},
+
+{id:'voicevector',name:'VoiceVector',short:'VoiceVector',date:'2026-11-15',when:'Nov 2026',lane:'voice',win:1,open:1,
+event:'Imperial AI Hack 2026, 500 people, invite-only',result:'Winner, Vision, Voice and Language stream',
+line:'An air traffic control simulator: speak on push-to-talk and AI pilots answer in their own voices, sometimes making realistic mistakes on purpose, over real Gatwick airspace.',
+pts:['I built the real-time voice pipeline: speech to text, parsing, readback and text to speech, with a median 0.41 s from releasing the key to hearing the pilot (own benchmark).',
+'LLMs handle speech while a deterministic simulator flies the aircraft and grades the trainee on 29 rules. ElevenLabs, fal and Claude Haiku sit behind a FastAPI and WebSocket backend.',
+'Every transmission is timed across 15 stages. A CRF tagger trained on real controller transcripts reaches 0.98 span F1 against our grammar\'s labels.',
+'Team of three, about 20 hours, more than 1,200 automated tests.'],
+stack:['Python','FastAPI','WebSockets','React','ElevenLabs','fal','Claude Haiku'],
+flow:[['Push to talk','browser audio capture'],['Speech to text','streams while you talk'],['Parse','ATC grammar, Haiku fallback'],['Pilot logic','mistakes planned, never random'],['Readback','re-parsed before it is spoken'],['Pilot voice','0.41 s median, end to end']],
+links:[['Code on GitHub','https://github.com/tizzy1/VoiceVector']]},
+
+{id:'clawback',name:'Clawback',short:'Clawback',date:'2026-12-03',when:'Dec 2026',lane:'agents',
+event:'NS27 Arctic Express, Helsinki, CREEM × Keenable track',result:'200 hackers competing for 40 seats to Lapland',
+line:'Proves when telecom operators charge loyal customers more than new ones for the identical plan, and helps them claw the difference back.',
+pts:['A full-stack Next.js app built in the one-day round: 415 commits in a day.',
+'An evidence pipeline on Keenable search and fetch: deterministic parsers pull prices and contract terms with verbatim quotes and timestamps (44 reads, 22 plans, six Finnish and German hosts). A gap is claimed only when two or more independent hosts quote the same dated new-customer price.',
+'A latency-bounded live path: each join tries a live search-and-fetch within a 2.8 s budget and falls back to a labelled cache, so the product never blocks on an outside API.',
+'CREEM payments end to end: per-user checkout at 20% of the proven gap (capped), HMAC-SHA256 webhook verification over the raw body with event-ID de-duplication, a 4 s polling fallback for lost webhooks, and pay-it-forward single-use discount codes.',
+"Claude Haiku with a forced tool-call schema reads plan and price from operators' free-text offers; plain code, not the model, checks every claim against sourced prices. Rate limiting, an admin-token guard and an Upstash Redis store harden the API."],
+stack:['TypeScript','Next.js','CREEM','Keenable','Claude Haiku','Upstash Redis'],
+flow:[['Search and fetch','2.8 s budget, cache fallback'],['Parse','verbatim quotes and timestamps'],['Corroborate','two or more independent hosts'],['Claim','the dated price gap'],['Pay','CREEM, 20% of the gap']],
+links:[['Code on GitHub','https://github.com/CriticalRegion/Clawback']]},
+
+{id:'frontline',name:'Frontline',short:'Frontline',date:'2026-11-29',when:'Nov 2026',lane:'agents',
+event:'Oxford FinHack 2026, powered by Devin',result:'Team of four, deployed on Vercel',
+line:'An AI caseworker that helps council residents in a money emergency find support, in their own language, while a human makes every decision.',
+pts:['Built at an 80+ person fintech hackathon at Oxford Edge, powered by Cognition\'s Devin. Team of four, 165 commits.',
+"An LLM tool-calling loop (Gemini, with OpenAI and scripted fallbacks) where the model only proposes facts backed by the resident's own words. Tested, deterministic functions encoding Oxford City Council's published Council Tax Reduction rules decide outcomes and write every draft, so the model can never set an amount.",
+'Safety lives on the server across 16 API routes: queue writes return HTTP 409 without consent covering the current drafts, per-case locks serialise turns, text to speech only speaks stored replies, and a new rule needs a named human reviewer.',
+'Devin generated a new eligibility skill (Cambridge Council Tax Reduction), shipped switched off pending sign-off. A debt-netting module cancels circular invoice loops between local businesses without moving money.',
+'A trilingual resident interface (English, Spanish, Arabic) with voice playback, and a caseworker console that maps cases onto OpenStreetMap building footprints.'],
+stack:['TypeScript','Next.js','Gemini','Neon Postgres','ElevenLabs','Devin'],
+flow:[['Resident','chats in their language'],['Model','proposes facts with evidence'],['Rules','tested council functions'],['Consent','covers the current drafts'],['Caseworker','a human decides']],
+links:[['Live demo','https://oxford-finhack-26.vercel.app'],['Code on GitHub','https://github.com/CriticalRegion/oxford-finhack-26']]},
+
+{id:'iris',name:'Iris',short:'Iris',date:'2026-11-24',when:'Nov 2026',lane:'agents',
+event:'Retail AI and Agents Hackathon, London',result:'Nebius and NVIDIA Retail AI track, team of four',
+line:"Turns a salon's next-week bookings and a photo of the shelf into a supplier basket the owner approves, before anything runs out.",
+pts:['Built at Fresha in London with 180+ registered builders.',
+'Multimodal intake: shelf photos go to a vision-language model (Gemma 3 27B) and text notes to NVIDIA Nemotron-3-Nano-30B-A3B on Nebius Token Factory, both into one validated, SKU-matched schema. Nothing changes stock until the owner confirms.',
+'A time-ordered seven-day projection (bookings × per-service product recipes) finds the exact appointment where each product runs out.',
+"A sourcing agent on a typed, read-only <code>search_suppliers</code> tool, adapted from one of four NVIDIA retail blueprints, with hard filters, deterministic ranking and live Tavily discovery. A rejected proposal re-runs with the owner's feedback as constraints.",
+'Every number is computed in code, each AI step has a labelled fallback, and idempotent ordering is verified by 17 headless end-to-end checks.'],
+stack:['Python','FastAPI','React','Nebius','Nemotron','Gemma 3','Tavily'],
+flow:[['Intake','shelf photo or a note'],['Confirm','the owner checks the rows'],['Project','seven days of bookings'],['Source','typed supplier search'],['Approve','exactly one order']],
+links:[['Code on GitHub','https://github.com/CriticalRegion/RetailHack26']]},
+
+{id:'regime',name:'Volatility regime system',short:'Regime system',date:'2026-11-16',when:'Nov 2026',lane:'quant',
+event:'Research for Queen\'s Tower Exchange',result:'The detector works; the edge did not survive costs',
+line:'Detects whether a market is calm, normal or wild, and trades only when a regime\'s pattern is statistically real and beats the full cost of trading.',
+pts:['Three layers: a slow regime layer (rolling-volatility terciles, or a 3-state HMM using filtered probabilities so no future data leaks in), a fast shock alarm that stops trading when the last five minutes run 2.5× the previous hour, and a decision layer that uses a pattern only if |t| ≥ 2 and the expected move beats spread plus fees.',
+'Ranks QTE instruments by break-even strength first: how strong a pattern must be just to pay for the round trip.',
+'In simulation the detector is right 76% of the time (guessing gets 33%) and catches 97% of truly wild bars, a median four bars late. On real five-minute data, volatility after a wild label runs 1.3 to 2.1 times that after a calm one.',
+'The honest result: after QTE\'s 0.30 bp taker fee, no regime pattern on real data cleared the bar reliably, so the system sits out. An intraday momentum strategy tested on 723 days across 12 names lost after costs (t = −3.5) and stays in the repo as a record.'],
+stack:['Python','hmmlearn','statsmodels','pandas','SciPy','Alpaca data'],
+flow:[['Deseasonalise','remove the intraday cycle'],['Regime','3-state HMM, filtered'],['Alarm','5-minute vol over 2.5× the hour'],['Gate','|t| ≥ 2 and beats the cost'],['Trade','or sit out']],
+links:[]},
+
+{id:'kinetic',name:'Kinetic Ring',short:'Kinetic Ring',date:'2026-11-21',when:'Nov 2026',lane:'voice',
+event:'Hackathon build, theme: rebuild something old for 2026',result:'Team of three',
+line:'Living-room motion sports with just a laptop webcam: box a bot, keep goal or fight a friend online, coached by Snowflake Cortex.',
+pts:['Pose tracking (MediaPipe) runs in a Web Worker in the browser, so video never leaves the device; jab, cross, hook and uppercut are classified live from 3D pose.',
+'Every punch becomes a row in Snowflake. Dynamic Tables roll punches into form and progress, and Cortex writes a schema-validated coach card after each round.',
+'Online one-on-one through a WebSocket relay, plus keyboard and mock-backend modes so it runs without a camera or the internet.'],
+stack:['TypeScript','three.js','MediaPipe','Snowflake','Express'],
+flow:[['Webcam','video stays on the device'],['Pose','MediaPipe in a worker'],['Detect','punch type from 3D pose'],['Store','a row per punch'],['Coach','Cortex coach card']],
+links:[['Code on GitHub','https://github.com/rohansharmacode/motion-boxing']]},
+
+{id:'delay',name:'Delay Repay Bot',short:'Delay Repay Bot',date:'2026-11-30',when:'Nov 2026',lane:'agents',
+event:'Replit × Corgi Builders Breakfast Hack',result:'One morning, team of two, theme: save time',
+line:"Reads UK rail e-ticket emails, works out each journey's delay and drafts the Delay Repay claim before its 28-day deadline.",
+pts:['Applies the compensation bands, from 25% at 15 to 29 minutes up to a full return fare at 120 minutes or more.',
+'Regex-first extraction of operator, route, times, fare and booking reference, with an LLM fallback for tickets the rules cannot read. Band maths and claim drafting are pure functions shared by every screen.',
+"Before building we researched 15 candidate problems, each with sourced evidence, a root cause, an MVP scope and a demo script. The UI comes from our team's own component registry."],
+stack:['TypeScript','React 19','Tailwind CSS v4','Replit'],
+flow:[['Email','a UK rail e-ticket'],['Extract','regex first, LLM fallback'],['Band','delay to compensation'],['Draft','claim before day 28']],
+links:[['Research on GitHub','https://github.com/CriticalRegion/corgi-cafe-hack']]},
+
+{id:'copilot',name:'Air-gapped quant research copilot',short:'Quant copilot',date:'2026-09-15',when:'Sep 2026',lane:'quant',
+event:'Personal research',result:'An 8B model in 4 bits, fully offline',
+line:'A research assistant that writes quantitative code offline, so no data ever leaves the machine.',
+pts:['Fine-tuned an 8-billion-parameter LLM with QLoRA on an NVIDIA DGX and converted the weights to 4-bit GGUF.',
+'Curated an instruction-tuning set of quant finance formulas, statistical-arbitrage strategies and statsmodels documentation.',
+'Runs through llama.cpp on a resource-constrained edge device, with no cloud API.'],
+stack:['Python','QLoRA','GGUF','llama.cpp'],
+flow:[['Dataset','quant formulas and docs'],['Fine-tune','QLoRA, 8B, on a DGX'],['Quantise','4-bit GGUF'],['Run','llama.cpp, offline']],
+links:[]},
+
+{id:'eeg',name:'EEG seizure prediction',short:'EEG seizures',date:'2026-07-15',when:'Jul 2026',lane:'quant',
+event:'Greenzyme research grant',result:'89% out of sample, up to 15 minutes ahead',
+line:'Predicts the onset of epileptic seizures from raw EEG signals up to 15 minutes before they start.',
+pts:['A 1D-CNN and Transformer sequence model trained on the public PhysioNet CHB-MIT dataset.',
+'An MNE-Python pipeline filters artefact noise; training ran in parallel on an NVIDIA DGX Spark.',
+'Reached 89% out-of-sample accuracy and won a research grant from Greenzyme, an early-stage machine-learning startup, to keep working on early warning.'],
+stack:['Python','PyTorch','MNE-Python'],
+flow:[['Record','raw EEG, CHB-MIT'],['Clean','artefact filtering'],['Model','1D-CNN and Transformer'],['Warn','up to 15 minutes ahead']],
+links:[]},
+
+{id:'hnn',name:'Hybrid neural network forecaster',short:'HNN forecaster',date:'2025-07-15',when:'Jul 2025',lane:'quant',
+event:'Templeton Scholarship Award',result:'MAE 18% below an ARIMA baseline',
+line:'A CNN-LSTM that reads price action as images to forecast short-term equity moves.',
+pts:['Hourly prices become 2D matrices through Gramian Angular Difference Fields, so a CNN can read their shape.',
+'Mean absolute error 18% below an ARIMA baseline.',
+'Audited for look-ahead bias and training leakage with strictly unseen, multi-asset validation sets.'],
+stack:['Python','PyTorch','statsmodels','yfinance'],
+flow:[['Prices','one-hour bars'],['Encode','Gramian angular fields'],['Model','CNN-LSTM'],['Compare','18% lower MAE than ARIMA']],
+links:[]},
+
+{id:'aivshi',name:'AI vs HI',short:'AI vs HI',date:'2025-06-20',when:'Jun 2025',lane:'agents',
+event:'AI vs HI Hackathon',result:'Top 10 finish',
+line:'A real-time multiplayer game built on the Turing test: can players tell an empathetic AI from a human?',
+pts:['Wrote the backend in JavaScript and fixed the concurrency bugs that kept game state from staying in sync during live play.',
+'Deployed on Firebase serverless hosting so people could test it without a dedicated server.'],
+stack:['JavaScript','Python','Firebase'],
+flow:[['Join','a live room'],['Sync','real-time game state'],['Chat','with a human or an AI'],['Guess','who was who']],
+links:[]},
+
+{id:'wealth',name:'Wealth inequality simulation',short:'Wealth sim',date:'2025-06-10',when:'Jun 2025',lane:'quant',
+event:'Young Economist of the Year entry',result:'Baby bonds lowered the Gini coefficient',
+line:'An agent-based model of whether baby bonds narrow wealth gaps better than one-off cash injections.',
+pts:['Adapted the Chakraborti–Chakrabarti kinetic exchange model into a stochastic agent-based simulation in Python.',
+'In the simulation, baby bonds lowered the Gini coefficient and broke poverty traps, while standard capital injections were reabsorbed by the top of the distribution.',
+'Sensitivity analysis showed long-run outcomes depend strongly on saving propensities.'],
+stack:['Python','NumPy'],
+flow:[['Agents','kinetic exchange model'],['Policy','baby bonds or cash'],['Simulate','many random trades'],['Measure','Gini and poverty traps']],
+links:[]}
+];
+const lanes={voice:'Voice and vision',agents:'Agents and products',quant:'Quant and ML research'};
+
+$('#plist').innerHTML=P.map(p=>`<details class="proj" id="p-${p.id}" data-lane="${p.lane}"${p.open?' open':''}>
+<summary><span class="when">${p.when}</span><span class="ttl"><b>${p.name}</b><span>${p.line}</span></span><span class="res${p.win?' win':''}">${p.result}<small>${p.event}</small></span><span class="chev" aria-hidden="true"></span></summary>
+<div class="pbody"><div><ul>${p.pts.map(t=>`<li>${t}</li>`).join('')}</ul><div class="stack">${p.stack.map(s=>`<span>${s}</span>`).join('')}</div><p class="links">${p.links.length?p.links.map(([t,u])=>`<a class="u" href="${u}" target="_blank" rel="noopener">${t}</a>`).join(''):'<span class="pv">Private repository, ask me for a walkthrough</span>'}</p></div>
+<figure class="flow" data-tilt="7"><figcaption>How it works</figcaption><div class="steps"><div class="rail" aria-hidden="true"><i class="pulse"></i></div><ol>${p.flow.map(([a,b])=>`<li><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol></div></figure></div></details>`).join('');
+
+function sizeRail(d){const ol=$('.flow ol',d);if(!ol)return;const li=$$('li',ol);if(li.length<2)return;ol.closest('.flow').style.setProperty('--rh',(li[li.length-1].offsetTop-li[0].offsetTop)+'px')}
+$$('.proj').forEach(d=>{if(d.open)sizeRail(d);d.addEventListener('toggle',()=>{if(d.open)sizeRail(d)})});
+
+/* ---------- filter chips ---------- */
+let filt='all';
+const match=p=>filt==='all'||(filt==='win'?!!p.win:p.lane===filt);
+const chipDefs=[['all','All'],['win','Winners'],['voice',lanes.voice],['agents',lanes.agents],['quant',lanes.quant]];
+$('#chips').innerHTML=chipDefs.map(([k,t])=>{const n=k==='all'?P.length:P.filter(p=>k==='win'?p.win:p.lane===k).length;return `<button class="chip" type="button" data-k="${k}" aria-pressed="${k==='all'}">${t}<span>${n}</span></button>`}).join('');
+function applyFilter(k){filt=k;$$('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.k===k)));P.forEach(p=>{$('#p-'+p.id).hidden=!match(p)});drawChart()}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)applyFilter(b.dataset.k)});
+
+/* ---------- step chart ---------- */
+const chart=$('#chart');
+const T=s=>new Date(s+'T12:00:00').getTime();
+const byDate=[...P].sort((a,b)=>T(a.date)-T(b.date));
+function drawChart(){
+  const w=chart.clientWidth||chart.parentNode.clientWidth;if(!w)return;
+  const narrow=w<640,h=narrow?340:390,L=narrow?96:134,R=narrow?10:18,Tp=14,B=42;
+  const t0=T('2025-05-01'),t1=T('2026-12-15');
+  const x=t=>L+(t-t0)/(t1-t0)*(w-L-R),n=byDate.length,y=i=>h-B-i*(h-B-Tp)/n;
+  let d=`M${x(t0)},${y(0)}`;
+  byDate.forEach((p,i)=>{d+=`H${x(T(p.date)).toFixed(1)}V${y(i+1).toFixed(1)}`});
+  d+=`H${x(t1)}`;
+  const area=d+`V${y(0)}Z`;
+  let s='';
+  for(let i=1;i<=n;i++)if(i%4===0)s+=`<line class="gd" x1="${L}" x2="${w-R}" y1="${y(i)}" y2="${y(i)}"/>`;
+  s+=`<path class="ar" d="${area}"/><line class="ax" x1="${L}" x2="${w-R}" y1="${y(0)}" y2="${y(0)}"/>`;
+  [['2025-06-01','Jun 2025'],['2026-01-01','Jan 2026'],['2026-09-01','Sep 2026']].forEach(([t,l])=>{const X=x(T(t));s+=`<line class="tk" x1="${X}" x2="${X}" y1="${y(0)}" y2="${y(0)+6}"/><text class="tl" x="${X}" y="${y(0)+24}" text-anchor="middle">${l}</text>`});
+  s+=`<text class="an" x="${(x(T('2025-08-10'))+x(T('2026-06-20')))/2}" y="${y(3)+24}" text-anchor="middle">A levels</text>`;
+  if(!narrow){const X=x(T('2026-09-29'));s+=`<line class="gd" x1="${X}" x2="${X}" y1="${y(0)}" y2="${y(5)+8}"/><text class="an" x="${X-8}" y="${y(1.6)}" text-anchor="end">Imperial starts</text>`;}
+  s+=`<path class="st" d="${d}"/>`;
+  byDate.forEach((p,i)=>{const cx=x(T(p.date)),cy=y(i+1);s+=`<a href="#p-${p.id}" class="pt${p.win?' w':''}${match(p)?'':' dim'}" data-id="${p.id}" aria-label="${p.name}, ${p.when}${p.win?', won':''}"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.win?7:5.5}"/><text x="${(cx-13).toFixed(1)}" y="${(cy+4.5).toFixed(1)}" text-anchor="end">${p.short}${p.win?', won':''}</text></a>`});
+  chart.setAttribute('viewBox',`0 0 ${w} ${h}`);chart.setAttribute('height',h);chart.innerHTML=s;
+}
+chart.addEventListener('click',e=>{const a=e.target.closest('a.pt');if(!a)return;e.preventDefault();const el=$('#p-'+a.dataset.id);if(el.hidden)applyFilter('all');el.open=true;sizeRail(el);el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});$('summary',el).focus({preventScroll:true})});
+const chartRO=new ResizeObserver(()=>{drawChart();$$('.proj[open]').forEach(sizeRail)});chartRO.observe(chart.parentNode);
+
+/* ---------- redacted hub diagram ---------- */
+const hub=$('#hub');
+function drawHub(){
+  const w=hub.clientWidth||hub.parentNode.clientWidth;if(!w)return;
+  const narrow=w<520,h=300,C={x:w/2,y:h/2};
+  const nodes=narrow?[[w*.18,h*.13,58],[w*.5,h*.13,38],[w*.82,h*.13,48],[w*.28,h*.87,70],[w*.72,h*.87,62]]:[[w*.13,h*.2,70],[w*.1,h*.5,44],[w*.13,h*.8,54],[w*.87,h*.32,80],[w*.87,h*.68,68]];
+  const hw=narrow?Math.min(170,w*.5):Math.min(210,w*.32),hh=58;
+  let s='';const paths=[];
+  nodes.forEach(([nx,ny])=>{let p;
+    if(narrow){const ty=ny<C.y?C.y-hh/2:C.y+hh/2;p=`M${nx.toFixed(1)},${ny.toFixed(1)} C${nx.toFixed(1)},${((ny+ty)/2).toFixed(1)} ${C.x.toFixed(1)},${((ny+ty)/2).toFixed(1)} ${C.x.toFixed(1)},${ty.toFixed(1)}`}
+    else{const tx=nx<C.x?C.x-hw/2:C.x+hw/2;p=`M${nx.toFixed(1)},${ny.toFixed(1)} C${((nx+tx)/2).toFixed(1)},${ny.toFixed(1)} ${((nx+tx)/2).toFixed(1)},${C.y.toFixed(1)} ${tx.toFixed(1)},${C.y.toFixed(1)}`}
+    paths.push(p);s+=`<path class="ln" d="${p}"/>`});
+  if(!reduce)paths.forEach((p,i)=>{for(let k=0;k<2;k++){const d=(2.4+i*.17).toFixed(2),b=(i*.5+k*1.25).toFixed(2);s+=`<circle class="pl" r="3.6" opacity="0"><animateMotion data-b="${b}" dur="${d}s" begin="indefinite" repeatCount="3" path="${p}"/><animate data-b="${b}" attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.85;1" dur="${d}s" begin="indefinite" repeatCount="3"/></circle>`}});
+  nodes.forEach(([nx,ny,bw])=>{const pw=bw+30;s+=`<g class="nd"><rect class="p" x="${(nx-pw/2).toFixed(1)}" y="${ny-18}" width="${pw}" height="36" rx="18"/><rect class="bar" x="${(nx-bw/2).toFixed(1)}" y="${ny-6}" width="${bw}" height="12" rx="2"/></g>`});
+  s+=`<g class="hb"><rect class="p" x="${C.x-hw/2}" y="${C.y-hh/2}" width="${hw}" height="${hh}" rx="14"/><rect class="bar" x="${C.x-hw*.36}" y="${C.y-13}" width="${hw*.42}" height="11" rx="2"/><rect class="bar" x="${C.x+hw*.1}" y="${C.y-13}" width="${hw*.26}" height="11" rx="2"/><rect class="bar" x="${C.x-hw*.24}" y="${C.y+5}" width="${hw*.48}" height="9" rx="2" opacity=".7"/></g>`;
+  hub.setAttribute('viewBox',`0 0 ${w} ${h}`);hub.setAttribute('height',h);hub.innerHTML=s;
+}
+function playHub(force){if(reduce)return;const now=performance.now();if(!force&&now-(playHub.t||-1e9)<5000)return;playHub.t=now;$$('#hub [data-b]').forEach(a=>{try{a.endElement();a.beginElementAt(parseFloat(a.dataset.b))}catch(_){}})}
+let hubSeen=false;let hubW=0;const hubRO=new ResizeObserver(()=>{const w=hub.clientWidth;if(w&&w!==hubW){hubW=w;drawHub();if(hubSeen)playHub(true)}});hubRO.observe(hub);
+const hubIO=new IntersectionObserver(es=>{if(es[0].isIntersecting){hubSeen=true;playHub()}},{threshold:.4});hubIO.observe(hub);
+$('#dossier').addEventListener('pointerenter',()=>playHub());
+
+/* ---------- Galton board: one canvas, depth faked inside it ---------- */
+const cv=$('#gb'),wrapEl=$('#cvwrap'),ctx=cv.getContext('2d');
+const RW=14,MID=RW/2,WIN=400;
+const choose=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const pmf=[...Array(RW+1)].map((_,k)=>choose(RW,k)/2**RW);
+const crit=k=>k<=3||k>=RW-3;
+const PC=pmf.reduce((a,p,k)=>a+(crit(k)?p:0),0);
+const REG={calm:{pa:.42,rate:8,dur:140},normal:{pa:.5,rate:12,dur:118},wild:{pa:.57,rate:18,dur:96}};
+let regime='normal',paused=false,visible=true,raf=0,last=0,acc=0,pour=0,hover=-1,live=!reduce;
+const hist=[],counts=new Array(RW+1).fill(0),disp=new Array(RW+1).fill(0),balls=[],flashes=[];
+let tails=0,W=0,H=0,G={},fam='system-ui,sans-serif';
+const TILT={rx:5,ry:-7};
+const COL={on:'#F5F6FF',peri:'#BEC5FF',sig:'#FFD43B'};
+function pick(){let k=0;const path=[];const pa=REG[regime].pa;for(let r=0;r<RW;r++){const d=k-r/2;const pr=Math.abs(d)<1e-9?.5:(d>0?pa:1-pa);if(Math.random()<pr)k++;path.push(k)}return{path,k}}
+function land(k){hist.push(k);counts[k]++;if(crit(k))tails++;if(hist.length>WIN){const o=hist.shift();counts[o]--;if(crit(o))tails--}if(crit(k)&&live)flashes.push({k,t:0})}
+function addBall(){const b=pick();balls.push({path:b.path,k:b.k,t:0,dur:REG[regime].dur,j:(Math.random()-.5)})}
+function layout(){
+  W=wrapEl.offsetWidth;H=wrapEl.offsetHeight;if(!W||!H)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  const s=Math.min(W*.9/(RW+1),58),top=Math.max(34,H*.085),base=H-Math.max(30,H*.07),binTop=top+H*.46,rowH=(binTop-top-H*.03)/RW;
+  G={s,cx:W/2,top,rowH,base,binTop,full:(base-binTop)*.56,br:Math.max(2.4,Math.min(s*.15,rowH*.34)),pr:Math.max(1.4,Math.min(s*.06,rowH*.14)),fs:W<480?11.5:13};
+}
+const pegX=(r,j)=>G.cx+(j-r/2)*G.s,pegY=r=>G.top+r*G.rowH,binX=k=>G.cx+(k-MID)*G.s;
+function target(k){return counts[k]/(WIN*pmf[MID])*G.full}
+// a layer d px in front of the board shifts by d·sin(tilt) as the case turns
+const off=d=>{const a=TILT.ry*Math.PI/180,b=TILT.rx*Math.PI/180;return[d*Math.sin(a),-d*Math.sin(b)]};
+function ballPos(b){
+  const t=b.t,i=Math.floor(t),u=t-i,c=G.pr+G.br;
+  if(i===0){return[G.cx,G.top-G.rowH*1.6+(G.rowH*1.6-c)*u*u]}
+  if(i<RW){const ja=i===1?0:b.path[i-2],jb=b.path[i-1];const xa=pegX(i-1,ja),xb=pegX(i,jb);const ya=pegY(i-1)-c,yb=pegY(i)-c;const e=1-(1-u)*(1-u);return[xa+(xb-xa)*e+b.j*G.s*.06*Math.sin(Math.PI*u),ya+(yb-ya)*u*u-G.rowH*.32*Math.sin(Math.PI*u)]}
+  const xa=pegX(RW-1,b.path[RW-2]),xb=binX(b.k),ya=pegY(RW-1)-c,yb=G.base-Math.min(disp[b.k],G.base-G.binTop)-G.br;const e=1-(1-u)*(1-u);return[xa+(xb-xa)*Math.min(1,e*1.6),ya+(yb-ya)*u*u]
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h);ctx.closePath()}
+function draw(){
+  if(!W)return;const c=ctx,s=G.s,maxH=G.base-G.binTop;
+  c.clearRect(0,0,W,H);
+  const lx=binX(0)-s/2,rx=binX(RW)+s/2,bl=binX(3)+s/2,br2=binX(RW-3)-s/2;
+  // back layer: the board itself
+  const[bx,by]=off(-12);c.save();c.translate(bx,by);
+  c.fillStyle='rgba(255,212,59,.10)';c.fillRect(lx,G.binTop-6,bl-lx,G.base-G.binTop+6);c.fillRect(br2,G.binTop-6,rx-br2,G.base-G.binTop+6);
+  c.strokeStyle='rgba(255,212,59,.65)';c.setLineDash([4,5]);c.lineWidth=1.2;c.beginPath();c.moveTo(bl,G.binTop-6);c.lineTo(bl,G.base);c.moveTo(br2,G.binTop-6);c.lineTo(br2,G.base);c.stroke();c.setLineDash([]);
+  c.textBaseline='alphabetic';c.font=`600 ${G.fs}px ${fam}`;c.fillStyle=COL.sig;c.textAlign='left';c.fillText('critical region',lx+4,G.binTop-12);c.textAlign='right';c.fillText('critical region',rx-4,G.binTop-12);
+  c.textAlign='center';c.fillStyle=COL.peri;c.font=`500 ${G.fs}px ${fam}`;c.fillText('z = −1.96',bl,G.base+G.fs+8);c.fillText('z = +1.96',br2,G.base+G.fs+8);if(W>420)c.fillText('0',G.cx,G.base+G.fs+8);
+  c.strokeStyle='rgba(190,197,255,.55)';c.lineWidth=1.5;c.beginPath();c.moveTo(G.cx-s*1.1,G.top-G.rowH*2.2);c.lineTo(G.cx-s*.28,G.top-G.rowH*1.05);c.moveTo(G.cx+s*1.1,G.top-G.rowH*2.2);c.lineTo(G.cx+s*.28,G.top-G.rowH*1.05);c.stroke();
+  c.fillStyle='rgba(190,197,255,.8)';c.beginPath();for(let r=0;r<RW;r++)for(let j=0;j<=r;j++){const X=pegX(r,j),Y=pegY(r);c.moveTo(X+G.pr,Y);c.arc(X,Y,G.pr,0,7)}c.fill();
+  c.strokeStyle='rgba(190,197,255,.18)';c.lineWidth=1;c.beginPath();for(let k=0;k<=RW+1;k++){const X=binX(k)-s/2;c.moveTo(X,G.binTop+8);c.lineTo(X,G.base)}c.stroke();
+  c.strokeStyle=COL.peri;c.lineWidth=1.2;c.beginPath();c.moveTo(lx-6,G.base+.5);c.lineTo(rx+6,G.base+.5);c.stroke();
+  c.restore();
+  // middle layer: the piles
+  for(let k=0;k<=RW;k++){const hgt=Math.min(disp[k],maxH);if(hgt<.5)continue;const bw=s*.78;rr(binX(k)-bw/2,G.base-hgt,bw,hgt,Math.min(4,bw/3));c.fillStyle=crit(k)?COL.sig:(k===hover?'rgba(245,246,255,.82)':'rgba(190,197,255,.58)');c.fill()}
+  for(const f of flashes){c.strokeStyle=`rgba(255,212,59,${(1-f.t).toFixed(3)})`;c.lineWidth=2;c.beginPath();c.arc(binX(f.k),G.base-Math.min(disp[f.k],maxH),s*.2+f.t*s*.7,0,7);c.stroke()}
+  if(hover>=0){const X=binX(hover),left=X<G.cx;c.fillStyle=COL.on;c.font=`600 ${G.fs}px ${fam}`;c.textAlign=left?'left':'right';const z=(hover-MID)/(Math.sqrt(RW)/2);c.fillText(`z = ${z>=0?'+':'−'}${Math.abs(z).toFixed(2)}, ${counts[hover]} ball${counts[hover]===1?'':'s'}`,X+(left?-s/2:s/2),G.binTop+G.fs+4)}
+  // front layer: the expected curve on the glass, and the balls rolling behind it
+  const[fx,fy]=off(18),sg=Math.sqrt(RW)/2;
+  c.save();c.translate(fx,fy);c.strokeStyle=COL.on;c.lineWidth=1.8;c.beginPath();for(let X=lx;X<=rx;X+=3){const z=(X-G.cx)/s,f=Math.exp(-(z*z)/(2*sg*sg))/(Math.sqrt(2*Math.PI)*sg),Y=G.base-f/pmf[MID]*G.full;X===lx?c.moveTo(X,Y):c.lineTo(X,Y)}c.stroke();
+  if(W>420){c.fillStyle=COL.on;c.font=`italic 500 ${G.fs+1}px "CMU Serif",Georgia,serif`;c.textAlign='left';c.fillText('expected under H₀',G.cx+s*1.35,G.base-G.full-6)}
+  c.restore();
+  const[ox,oy]=off(8);
+  for(const b of balls){const[x0,y0]=ballPos(b);const k=b.t>=RW?Math.max(0,RW+1-b.t):1;c.fillStyle=b.t>=RW&&crit(b.k)?COL.sig:COL.on;c.beginPath();c.arc(x0+ox*k,y0+oy*k,G.br,0,7);c.fill()}
+}
+function step(dt){
+  const R=REG[regime];
+  // paused stops the stream; balls already in play keep falling and land
+  if(!paused){acc+=dt/1000*R.rate;while(acc>=1){acc--;if(balls.length<240)addBall()}}
+  if(pour>0){const m=Math.min(pour,Math.max(1,Math.round(dt/16)));for(let i=0;i<m;i++)if(balls.length<300)addBall();pour-=m}
+  for(let i=balls.length-1;i>=0;i--){const b=balls[i];const seg=Math.floor(b.t);b.t+=dt/(b.dur*(seg>=RW?1.9:1));if(b.t>=RW+1){land(b.k);balls.splice(i,1)}}
+  for(let i=flashes.length-1;i>=0;i--){flashes[i].t+=dt/650;if(flashes[i].t>=1)flashes.splice(i,1)}
+  const ease=Math.min(1,dt/1000*9);for(let k=0;k<=RW;k++)disp[k]+=(target(k)-disp[k])*ease;
+}
+function loop(ts){raf=0;const dt=Math.min(50,last?ts-last:16);last=ts;step(dt);draw();if(live&&visible&&!document.hidden&&(!paused||pour>0||balls.length||flashes.length||Math.abs(disp[MID]-target(MID))>.3))raf=requestAnimationFrame(loop);else last=0}
+function kick(){if(!raf&&live&&visible&&!document.hidden){last=0;raf=requestAnimationFrame(loop)}}
+function instant(n){for(let i=0;i<n;i++)land(pick().k);for(let k=0;k<=RW;k++)disp[k]=target(k);draw()}
+function clearAll(){hist.length=0;counts.fill(0);disp.fill(0);balls.length=0;flashes.length=0;tails=0}
+const fmtN=n=>n.toLocaleString('en-GB');
+function readout(){
+  const n=hist.length,el=$('#gb-read');
+  if(n<60){el.innerHTML=`<span>Collecting balls: <b>${n}</b> so far. The yellow bins are the critical region, where |z| > 1.96.</span>`;return}
+  const ex=n*PC,z=(tails-ex)/Math.sqrt(n*PC*(1-PC));
+  let v,cls='v';
+  if(z>=1.96){v='Reject H₀: fatter tails than chance. That is a wild regime.';cls+=' rej'}
+  else if(z<=-1.96){v='Reject H₀: thinner tails than chance. That is a calm regime.';cls+=' rej'}
+  else v='Fail to reject H₀. The tails look like chance.';
+  el.innerHTML=`<span>Last <b>${fmtN(n)}</b> balls: <b>${tails}</b> in the critical region against <b>${ex.toFixed(1)}</b> expected under H₀, so z = ${z>=0?'+':'−'}${Math.abs(z).toFixed(2)}.</span><span class="${cls}">${v}</span>`;
+}
+setInterval(()=>{if(visible&&!document.hidden)readout()},300);
+const pb=$('#gb-pause');
+// with reduced motion the board starts still; any press on it is the visitor asking for motion
+function goLive(){if(live)return;live=true;paused=false;pb.textContent='Pause';pb.setAttribute('aria-pressed','false')}
+$$('.board .seg button').forEach(b=>b.addEventListener('click',()=>{regime=b.dataset.r;$$('.board .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(!live){clearAll();instant(WIN)}else{pour+=24;kick()}readout()}));
+$('#gb-drop').addEventListener('click',()=>{goLive();pour+=100;kick();readout()});
+$('#gb-clear').addEventListener('click',()=>{clearAll();if(!live)draw();else{pour+=40;kick()}readout()});
+pb.addEventListener('click',()=>{if(!live){goLive();kick();return}paused=!paused;if(paused){pour=0;acc=0}pb.textContent=paused?'Play':'Pause';pb.setAttribute('aria-pressed',String(paused));kick()});
+cv.addEventListener('click',()=>{goLive();pour+=30;kick()});
+cv.addEventListener('pointermove',e=>{const X=e.offsetX,Y=e.offsetY;let h=-1;if(Y>G.binTop-10&&Y<G.base+4){const k=Math.round((X-G.cx)/G.s+MID);if(k>=0&&k<=RW)h=k}if(h!==hover){hover=h;if(!raf)draw()}});
+cv.addEventListener('pointerleave',()=>{hover=-1;if(!raf)draw()});
+const boardRO=new ResizeObserver(()=>{layout();for(let k=0;k<=RW;k++)disp[k]=target(k);draw()});boardRO.observe(wrapEl);
+const boardIO=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)kick()});boardIO.observe(wrapEl);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
+if(!live){pb.textContent='Play';pb.setAttribute('aria-pressed','true');instant(WIN);readout()}else{setTimeout(()=>{pour+=110;kick()},420)}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fam=getComputedStyle(document.body).fontFamily;draw()});
+fam=getComputedStyle(document.body).fontFamily;
+
+/* ---------- Zetamac race ---------- */
+const zq=$('#zq'),za=$('#za'),zgo=$('#zgo'),zt=$('#zt'),ybar=$('#ybar'),gbar=$('#gbar'),ys=$('#ys'),gs=$('#gs'),zmsg=$('#zmsg'),zbest=$('#zbest');
+let zdur=120,zrun=false,zstart=0,zscore=0,zans=0,zraf=0;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const fmt=t=>{t=Math.ceil(t);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+const myTarget=()=>zdur===120?80:Math.round(80*zdur/120);
+function getBest(){try{return Number(localStorage.getItem('sk-zetamac-'+zdur))||0}catch(_){return 0}}
+function setBest(v){try{localStorage.setItem('sk-zetamac-'+zdur,String(v))}catch(_){}}
+function showBest(){const b=getBest();zbest.textContent=b?`Your best over ${zdur===120?'2 minutes':'30 seconds'}: ${b}. Mine: ${myTarget()}.`:(zdur===120?'Over 30 seconds my 80 scales to 20.':'My 80 over two minutes scales to 20 here.')}
+function zprob(){const o=ri(0,3);let a,b;if(o===0){a=ri(2,100);b=ri(2,100);zq.textContent=`${a} + ${b}`;zans=a+b}else if(o===1){a=ri(2,100);b=ri(2,100);zq.textContent=`${a+b} − ${a}`;zans=b}else if(o===2){a=ri(2,12);b=ri(2,100);zq.textContent=`${a} × ${b}`;zans=a*b}else{a=ri(2,12);b=ri(2,100);zq.textContent=`${a*b} ÷ ${a}`;zans=b}}
+function zdraw(el){const tgt=myTarget(),max=tgt*1.3,ghost=Math.min(tgt,tgt*el/zdur);gbar.style.width=(ghost/max*100).toFixed(2)+'%';gs.textContent=Math.floor(ghost);ybar.style.width=Math.min(100,zscore/max*100).toFixed(2)+'%';ys.textContent=zscore}
+function ztick(){const el=(performance.now()-zstart)/1000,left=Math.max(0,zdur-el);zt.textContent=fmt(left);zdraw(Math.min(el,zdur));if(left<=0){zend(false);return}zraf=requestAnimationFrame(ztick)}
+function zbegin(){const rc=$('#race');rc.dataset.lock='1';rc.dispatchEvent(new PointerEvent('pointerleave'));zrun=true;zscore=0;zstart=performance.now();za.disabled=false;za.value='';zmsg.textContent='';$$('#zlen button').forEach(b=>b.disabled=true);zgo.textContent='Stop';zprob();za.focus();ztick()}
+function zend(stopped){cancelAnimationFrame(zraf);zrun=false;delete $('#race').dataset.lock;za.disabled=true;za.value='';$$('#zlen button').forEach(b=>b.disabled=false);zgo.textContent='Race again';const tgt=myTarget();
+  if(stopped){zmsg.textContent=`Stopped at ${zscore}.`;zq.textContent='Ready?';return}
+  zt.textContent='0:00';zdraw(zdur);zq.textContent=`${zscore}`;
+  if(zscore>getBest())setBest(zscore);
+  zmsg.textContent=zscore>tgt?`You scored ${zscore} and beat my ${tgt}. I'd like to hear how: say hello below.`:zscore===tgt?`${zscore} each. A dead heat.`:`You scored ${zscore}. My ${tgt} stands, for now.`;showBest()}
+zgo.addEventListener('click',()=>{zrun?zend(true):zbegin()});
+za.addEventListener('input',()=>{if(!zrun)return;const v=za.value.trim();if(v!==''&&Number(v)===zans){zscore++;ys.textContent=zscore;za.value='';zprob()}});
+$('#zlen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||zrun)return;zdur=Number(b.dataset.s);$$('#zlen button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));zt.textContent=fmt(zdur);zscore=0;zdraw(0);zmsg.textContent='';showBest()});
+showBest();
+
+/* ---------- copy email ---------- */
+$('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('sanjiv.karthikeyan@gmail.com');b.textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents($('#mail-text'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Address selected, press copy'}setTimeout(()=>{b.textContent='Copy address'},2400)});
+
+/* ---------- nav: current section ---------- */
+const navLinks=$$('.nav ul a');
+const secIO=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}})},{rootMargin:'-45% 0px -50% 0px'});
+$$('main section[id]').forEach(s=>secIO.observe(s));
+/* ---------- 3D: hero parallax, name, tilt cards, scroll ghosts ---------- */
+const hero=$('#top'),glow=$('.glow'),gEl=$('#glyphs');
+const GL=[['<i>H</i><sub>0</sub>',37,7,.9],['σ',45,33,.5],['μ',43,57,.75],['α = 0.05',51,3,.4],['Σ',95,17,.8],['∫',38,17,.6],['z',41,80,.35],['φ',96.5,58,.5],['N(0, 1)',75,3,.7],['± 1.96',61,95.5,.5],['p < 0.05',3,96,.6],['e<sup>−x²/2</sup>',20,2.5,.8],['λ',13,90,.9],['Δ',93,90,.6],['ρ',1.5,42,.4],['∂',40,93,.7],['π',97.5,40,.3],['θ',64,8,.45]];
+const glyphs=GL.map(([g,x,y,d])=>{const sp=document.createElement('span');sp.innerHTML=g;sp.style.left=x+'%';sp.style.top=y+'%';sp.style.fontSize=Math.round(16+d*58)+'px';sp.style.opacity=(.05+d*.13).toFixed(3);gEl.appendChild(sp);return{el:sp,d}});
+const REST={x:.2,y:-.05};let hp={...REST},hc={...REST},hraf=0;
+function heroFx(){
+  hraf=0;hc.x+=(hp.x-hc.x)*.085;hc.y+=(hp.y-hc.y)*.085;
+  const Hh=hero.offsetHeight,Wh=hero.offsetWidth,sy=scrollY,st=Math.min(1,Math.max(0,sy/Math.max(1,Hh)));
+  const dx=hc.x-REST.x,dy=hc.y-REST.y;
+  TILT.rx=5-dy*12+st*14;TILT.ry=-7+dx*14;
+  wrapEl.style.setProperty('--rx',TILT.rx.toFixed(2)+'deg');
+  wrapEl.style.setProperty('--ry',TILT.ry.toFixed(2)+'deg');
+  if(!raf)draw();
+  wrapEl.style.setProperty('--gx',(50-dx*110).toFixed(1)+'%');
+  glow.style.transform=`translate3d(${((hc.x+.5)*Wh-400).toFixed(0)}px,${((hc.y+.5)*Hh-400+sy*.3).toFixed(0)}px,0)`;
+  for(const g of glyphs)g.el.style.transform=`translate3d(${(-dx*g.d*80).toFixed(1)}px,${(-dy*g.d*56-sy*g.d*.5).toFixed(1)}px,0)`;
+  if(Math.abs(hp.x-hc.x)>.0005||Math.abs(hp.y-hc.y)>.0005)hraf=requestAnimationFrame(heroFx);
+}
+const kickHero=()=>{if(!hraf&&!reduce)hraf=requestAnimationFrame(heroFx)};
+const chars=[];
+$$('#name>span').forEach(line=>{const t=line.textContent;line.textContent='';for(const ch of t){const s=document.createElement('span');s.className='ch';s.textContent=ch;line.appendChild(s);chars.push(s)}});
+let cc=[];
+function measure(){chars.forEach(s=>s.style.transform='');cc=chars.map(s=>{const r=s.getBoundingClientRect();return[r.left+r.width/2+scrollX,r.top+r.height*.55+scrollY]})}
+function lift(x,y){if(reduce)return;if(!cc.length)measure();const X=x+scrollX,Y=y+scrollY;chars.forEach((s,i)=>{const d=Math.hypot(cc[i][0]-X,(cc[i][1]-Y)*1.2);const k=Math.max(0,1-d/180);s.style.transform=k>.01?`translate3d(0,${(-k*16).toFixed(1)}px,${(k*70).toFixed(0)}px) rotateX(${(-k*18).toFixed(1)}deg)`:''})}
+setTimeout(()=>{cc=[]},1000);addEventListener('resize',()=>{cc=[]});if(document.fonts)document.fonts.ready.then(()=>{cc=[]});
+hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=hero.getBoundingClientRect();hp.x=(e.clientX-r.left)/r.width-.5;hp.y=(e.clientY-r.top)/r.height-.5;kickHero();lift(e.clientX,e.clientY)});
+hero.addEventListener('pointerleave',()=>{hp={...REST};kickHero();chars.forEach(s=>s.style.transform='')});
+
+function tilt(el,max){
+  let rx=0,ry=0,tx=0,ty=0,r=0;
+  const run=()=>{r=0;rx+=(tx-rx)*.14;ry+=(ty-ry)*.14;el.style.setProperty('--rx',rx.toFixed(2)+'deg');el.style.setProperty('--ry',ry.toFixed(2)+'deg');if(Math.abs(tx-rx)>.01||Math.abs(ty-ry)>.01)r=requestAnimationFrame(run)};
+  el.addEventListener('pointermove',e=>{if(reduce||e.pointerType!=='mouse')return;if(el.dataset.lock){tx=ty=0}else if(e.target.closest('button,input,a,.rd')){return}else{const b=el.getBoundingClientRect(),px=(e.clientX-b.left)/b.width,py=(e.clientY-b.top)/b.height;ty=(px-.5)*max*2;tx=-(py-.5)*max*2;el.style.setProperty('--mx',(px*100).toFixed(1)+'%');el.style.setProperty('--my',(py*100).toFixed(1)+'%');el.style.setProperty('--go','1')}if(!r)r=requestAnimationFrame(run)});
+  el.addEventListener('pointerleave',()=>{tx=ty=0;el.style.setProperty('--go','0');if(!r)r=requestAnimationFrame(run)});
+}
+$$('[data-tilt]').forEach(el=>tilt(el,parseFloat(el.dataset.tilt)||4));
+
+const pars=$$('[data-par]');let ptick=0;
+function parallax(){ptick=0;const vh=innerHeight;for(const el of pars){const b=el.parentElement.getBoundingClientRect();if(b.bottom<-300||b.top>vh+300)continue;el.style.transform=`translate3d(0,${(-(b.top-vh*.3)*parseFloat(el.dataset.par)).toFixed(1)}px,0)`}}
+addEventListener('scroll',()=>{if(reduce)return;if(!ptick)ptick=requestAnimationFrame(parallax);if(scrollY<hero.offsetHeight+200)kickHero()},{passive:true});
+if(!reduce){parallax();heroFx()}
+
+/* ---------- chart hover cards ---------- */
+const tip=document.createElement('div');tip.className='tip';tip.hidden=true;chart.parentNode.appendChild(tip);
+function showTip(a){const p=P.find(q=>q.id===a.dataset.id);if(!p)return;const c=$('circle',a),cr=c.getBoundingClientRect(),br=chart.parentNode.getBoundingClientRect();tip.innerHTML=`<b>${p.name}</b><span>${p.result}</span><small>${p.when}, ${p.event}</small>`;tip.hidden=false;tip.classList.remove('on');const tw=tip.offsetWidth,th=tip.offsetHeight;let x=cr.left-br.left+cr.width/2-tw/2;x=Math.max(0,Math.min(x,br.width-tw));let y=cr.top-br.top-th-14;if(y<-8)y=cr.bottom-br.top+14;tip.style.left=x+'px';tip.style.top=y+'px';requestAnimationFrame(()=>tip.classList.add('on'))}
+chart.addEventListener('pointerover',e=>{const a=e.target.closest('a.pt');if(a)showTip(a)});
+chart.addEventListener('pointerout',e=>{const a=e.target.closest('a.pt');if(a&&!a.contains(e.relatedTarget))tip.hidden=true});
+chart.addEventListener('focusin',e=>{const a=e.target.closest('a.pt');if(a)showTip(a)});
+chart.addEventListener('focusout',()=>{tip.hidden=true});
+
+/* ---------- the censor ---------- */
+const quips=["Nice try.","Classified.","That's the good bit.","Ask me after the next hackathon.","Clearance: teammates only.","My teammates would never forgive me.","Not on a first date.","Redacted for your own safety.","Beat us at a hackathon first.","Hover harder. It won't help.","Nope.","Still classified."];
+const quip=document.createElement('div');quip.className='quip';quip.setAttribute('aria-hidden','true');document.body.appendChild(quip);
+let qi=0,peeks=0,qt=0;
+function say(el,text){const r=el.getBoundingClientRect();quip.textContent=text;quip.style.left=(r.left+r.width/2).toFixed(0)+'px';quip.style.top=r.top.toFixed(0)+'px';quip.classList.add('on');clearTimeout(qt);qt=setTimeout(()=>quip.classList.remove('on'),1500)}
+addEventListener('scroll',()=>quip.classList.remove('on'),{passive:true});
+const declMsg=$('#declmsg'),stamp=$('#stamp'),declBtn=$('#declass');
+function slam(t){stamp.textContent=t;stamp.classList.remove('slam');void stamp.offsetWidth;stamp.classList.add('slam')}
+function bump(){peeks++;if(declMsg.dataset.busy)return;declMsg.textContent=peeks>=12?`Peek attempts: ${peeks}. Persistence noted. Say hello below and I'll still tell you nothing, in person.`:`Peek attempts so far: ${peeks}`;if(peeks===6)slam('STILL NO');if(peeks===12)slam('PERSISTENT')}
+$$('.rd').forEach(b=>{
+  b.addEventListener('pointerenter',()=>say(b,quips[qi++%quips.length]));
+  b.addEventListener('pointerleave',()=>quip.classList.remove('on'));
+  b.addEventListener('click',()=>{b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip');bump();say(b,`Access denied. Attempt ${peeks}.`)});
+});
+const GLY='▓▒░█#%&@$§ΣΔΨΩ01';
+const dLabels=['Request declassification','Appeal the decision','Appeal again','Accept defeat'];
+const dMsgs=['Request denied. Clearance required: hackathon teammate.','Appeal denied. The panel has spoken.','Appeal denied again. The panel is enjoying this.'];
+let tries=0;
+declBtn.addEventListener('click',()=>{
+  if(declBtn.disabled)return;
+  if(tries===3){tries++;declMsg.textContent='Wise choice. Some things are better left redacted.';declBtn.textContent='Case closed';declBtn.disabled=true;slam('CLASSIFIED');return}
+  declBtn.disabled=true;declMsg.dataset.busy='1';declMsg.textContent='Decrypting…';
+  const bars=$$('#tools .rd');
+  const finish=()=>{bars.forEach(b=>{b.textContent=''});tries++;delete declMsg.dataset.busy;slam('DENIED');declMsg.textContent=dMsgs[tries-1];declBtn.textContent=dLabels[tries];declBtn.disabled=false;setTimeout(()=>{if(tries<4)slam('CLASSIFIED')},2600)};
+  if(reduce){finish();return}
+  const t0=performance.now();const iv=setInterval(()=>{bars.forEach(b=>{const n=Math.max(1,Math.round(b.offsetWidth/7));let s='';for(let i=0;i<n;i++)s+=GLY[Math.floor(Math.random()*GLY.length)];b.textContent=s});if(performance.now()-t0>1300){clearInterval(iv);finish()}},60);
+});
+
+RMQ.addEventListener('change',e=>{reduce=e.matches;drawHub()});
+}
+</script>
+</body>
+</html>
