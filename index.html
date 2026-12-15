@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sanjiv Karthikeyan</title>
 <meta name="claude:search" content="A personal portfolio website for a student quant trader and hackathon builder. Visitors tilt a live 3D Galton board that builds a bell curve and tests its critical region, browse thirteen projects on a step-chart timeline with hover cards and expandable write-ups, poke at a playfully redacted case file, and race a mental-arithmetic game. A cobalt-and-paper poster look set in Computer Modern, with layered parallax and tilting cards, like a personal homepage or online CV.">
-<meta name="description" content="Sanjiv Karthikeyan: Economics, Finance and Data Science at Imperial College London, quant trader at Queen's Tower Exchange, and a two-time hackathon winner building voice agents and trading research.">
+<meta name="description" content="Sanjiv Karthikeyan: Economics, Finance and Data Science at Imperial College London, quant trader at Queen's Tower Exchange, and a hackathon winner building voice agents and trading research.">
 <meta name="theme-color" content="#1F2EDB">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%231F2EDB%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2714%27 fill=%27%23FFD43B%27/%3E%3C/svg%3E">
 <style>
@@ -132,7 +132,7 @@ a{color:inherit;text-underline-offset:3px}
       <p class="lede in" style="--d:130ms;--y:20px">I study Economics, Finance and Data Science at Imperial College London and trade on Queen's Tower Exchange. I build voice agents, trading research and the tools my hackathon team builds with.</p>
       <ul class="facts in" style="--d:230ms;--y:12px">
         <li><span><b>Won Build Circuit 2026</b>, Voice and Video Agents track</span></li>
-        <li><span><b>Won Imperial AI Hack 2026</b>, Vision, Voice and Language stream</span></li>
+        <li><span><b>Bounty winner</b> at Imperial AI Hack 2026</span></li>
         <li><span><b>One of 8 first-years</b> selected for QTE, under 5% acceptance</span></li>
       </ul>
       <div class="acts in" style="--d:300ms;--y:10px">
@@ -249,12 +249,12 @@ code{font:500 .9em/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgr
   <div class="wrap">
     <div class="head">
       <h2 id="work-h">Thirteen builds since June 2025, including seven hackathons in twenty days</h2>
-      <p>Each step is one build. The line is flat through my A-level year, then climbs: from 14 November to 3 December I built at seven hackathons and won two of them. Click a point, or open any row, for how it works.</p>
+      <p>Each step is one build. The line is flat through my A-level year, then climbs: from 14 November to 3 December I built at seven hackathons, won one and took a bounty at another. Click a point, or open any row, for how it works.</p>
     </div>
     <div class="chartbox"><svg id="chart" role="img" aria-label="Step chart of cumulative builds from June 2025 to December 2026. Three builds in summer 2025, flat through the A-level year, two in mid 2026, then eight between 14 November and 3 December 2026."></svg></div>
     <div class="chips" id="chips" role="group" aria-label="Filter projects"></div>
     <div id="plist"></div>
-    <p class="verdict"><strong>Thirteen observations in: reject <i>H</i><sub>0</sub>.</strong><span>Two track wins and a top-10 finish from eight hackathons.</span></p>
+    <p class="verdict"><strong>Thirteen observations in: reject <i>H</i><sub>0</sub>.</strong><span>A track win, a bounty and a top-10 finish from eight hackathons.</span></p>
   </div>
 </section>
 
@@ -495,13 +495,13 @@ code{font:500 .9em/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgr
   <span class="ghost" data-par=".22" aria-hidden="true">80</span>
   <div class="wrap">
     <div class="head">
-      <h2 id="rec-h">Two hackathon wins this term, and a Zetamac of 80</h2>
+      <h2 id="rec-h">A hackathon win and a bounty this term, and a Zetamac of 80</h2>
       <p>Prizes, grants and the numbers I keep an eye on. Think you're quicker at mental arithmetic? Race my pace on the right.</p>
     </div>
     <div class="rgrid">
       <ul class="awards">
         <li class="w"><span class="y">2026</span><div><b>Build Circuit, Voice and Video Agents winner</b><span>£1,000 prize, one of three tracks at Deen Developers' application-only hackathon</span></div></li>
-        <li class="w"><span class="y">2026</span><div><b>Imperial AI Hack, Vision, Voice and Language winner</b><span>500-person, invite-only hackathon</span></div></li>
+        <li class="w"><span class="y">2026</span><div><b>Imperial AI Hack, bounty winner</b><span>Won the bingo bounty at a 500-person, invite-only hackathon</span></div></li>
         <li><span class="y">2026</span><div><b>Greenzyme research grant</b><span>For early-warning EEG seizure prediction</span></div></li>
         <li><span class="y">2025</span><div><b>Templeton Scholarship Award</b><span>For research on hybrid neural networks in financial time series</span></div></li>
         <li><span class="y">2025</span><div><b>UKMT Senior Mathematical Challenge, gold</b><span>UK Mathematics Trust</span></div></li>
@@ -579,7 +579,7 @@ let reduce=RMQ.matches;
 
 /* ---------- projects ---------- */
 const P=[
-{id:'aftershock',name:'Aftershock',short:'Aftershock',date:'2026-11-28',when:'Nov 2026',lane:'voice',win:1,open:1,
+{id:'aftershock',name:'Aftershock',short:'Aftershock',date:'2026-11-28',when:'Nov 2026',lane:'voice',win:1,tag:'won',open:1,
 event:'Build Circuit 2026, Shoreditch',result:'Winner, Voice and Video Agents track, £1,000',
 line:"After an earthquake, voice agents account for every resident and get each displaced family to a safe bed, in their own language and in their warden's voice.",
 pts:["Built at Deen Developers' application-only, 12-hour hackathon, where teams were picked on idea quality and everything was built on the day. Team of three, 87 commits.",
@@ -592,8 +592,8 @@ stack:['TypeScript','React','Supabase','Postgres','ElevenLabs','VEED','Leaflet']
 flow:[['Quake','simulated, 340 residents'],['Roll call','voice agent, 25 languages'],['Allocate','hard constraints first'],['Hold','atomic, no double-booking'],['Brief','lip-synced warden video']],
 links:[['Code on GitHub','https://github.com/CriticalRegion/aftershock']]},
 
-{id:'voicevector',name:'VoiceVector',short:'VoiceVector',date:'2026-11-15',when:'Nov 2026',lane:'voice',win:1,open:1,
-event:'Imperial AI Hack 2026, 500 people, invite-only',result:'Winner, Vision, Voice and Language stream',
+{id:'voicevector',name:'VoiceVector',short:'VoiceVector',date:'2026-11-15',when:'Nov 2026',lane:'voice',win:1,tag:'bounty',open:1,
+event:'Imperial AI Hack 2026, 500 people, invite-only',result:'Bounty winner',
 line:'An air traffic control simulator: speak on push-to-talk and AI pilots answer in their own voices, sometimes making realistic mistakes on purpose, over real Gatwick airspace.',
 pts:['I built the real-time voice pipeline: speech to text, parsing, readback and text to speech, with a median 0.41 s from releasing the key to hearing the pilot (own benchmark).',
 'LLMs handle speech while a deterministic simulator flies the aircraft and grades the trainee on 29 rules. ElevenLabs, fal and Claude Haiku sit behind a FastAPI and WebSocket backend.',
@@ -757,7 +757,7 @@ function drawChart(){
   s+=`<text class="an" x="${(x(T('2025-08-10'))+x(T('2026-06-20')))/2}" y="${y(3)+24}" text-anchor="middle">A levels</text>`;
   if(!narrow){const X=x(T('2026-09-29'));s+=`<line class="gd" x1="${X}" x2="${X}" y1="${y(0)}" y2="${y(5)+8}"/><text class="an" x="${X-8}" y="${y(1.6)}" text-anchor="end">Imperial starts</text>`;}
   s+=`<path class="st" d="${d}"/>`;
-  byDate.forEach((p,i)=>{const cx=x(T(p.date)),cy=y(i+1);s+=`<a href="#p-${p.id}" class="pt${p.win?' w':''}${match(p)?'':' dim'}" data-id="${p.id}" aria-label="${p.name}, ${p.when}${p.win?', won':''}"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.win?7:5.5}"/><text x="${(cx-13).toFixed(1)}" y="${(cy+4.5).toFixed(1)}" text-anchor="end">${p.short}${p.win?', won':''}</text></a>`});
+  byDate.forEach((p,i)=>{const cx=x(T(p.date)),cy=y(i+1);s+=`<a href="#p-${p.id}" class="pt${p.win?' w':''}${match(p)?'':' dim'}" data-id="${p.id}" aria-label="${p.name}, ${p.when}${p.tag?', '+p.tag:''}"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.win?7:5.5}"/><text x="${(cx-13).toFixed(1)}" y="${(cy+4.5).toFixed(1)}" text-anchor="end">${p.short}${p.tag?', '+p.tag:''}</text></a>`});
   chart.setAttribute('viewBox',`0 0 ${w} ${h}`);chart.setAttribute('height',h);chart.innerHTML=s;
 }
 chart.addEventListener('click',e=>{const a=e.target.closest('a.pt');if(!a)return;e.preventDefault();const el=$('#p-'+a.dataset.id);if(el.hidden)applyFilter('all');el.open=true;sizeRail(el);el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});$('summary',el).focus({preventScroll:true})});
