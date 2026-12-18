@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sanjiv Karthikeyan</title>
-<meta name="claude:search" content="A personal portfolio website for a student quant trader and hackathon builder. Visitors tilt a live 3D Galton board that builds a bell curve and tests its critical region, browse thirteen projects on a step-chart timeline with hover cards and expandable write-ups, poke at a playfully redacted case file, and race a mental-arithmetic game. A cobalt-and-paper poster look set in Computer Modern, with layered parallax and tilting cards, like a personal homepage or online CV.">
+<meta name="claude:search" content="A personal portfolio website for a student quant trader and hackathon builder. Visitors tilt a live 3D Galton board that builds a bell curve and tests its critical region, browse fourteen projects on a step-chart timeline with hover cards and expandable write-ups, poke at a playfully redacted case file, and race a mental-arithmetic game. A cobalt-and-paper poster look set in Computer Modern, with layered parallax and tilting cards, like a personal homepage or online CV.">
 <meta name="description" content="Sanjiv Karthikeyan: Economics, Finance and Data Science at Imperial College London, quant trader at Queen's Tower Exchange, and a hackathon winner building voice agents and trading research.">
 <meta name="theme-color" content="#1F2EDB">
 <link rel="canonical" href="https://sanjiv.uk/">
@@ -271,16 +271,16 @@ code{font:500 .9em/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgr
 @media(max-width:900px){.proj summary{grid-template-columns:minmax(0,1fr) 32px;gap:6px 16px}.when{grid-column:1;grid-row:1;padding-top:0}.ttl{grid-column:1}.res{grid-column:1}.chev{grid-column:2;grid-row:1/span 3}.pbody{grid-template-columns:minmax(0,1fr);padding:0 10px 36px}}
 </style>
 <section class="band paper" id="work" aria-labelledby="work-h">
-  <span class="ghost" data-par=".22" aria-hidden="true">13</span>
+  <span class="ghost" data-par=".22" aria-hidden="true">14</span>
   <div class="wrap">
     <div class="head">
-      <h2 id="work-h">Thirteen builds since June 2025, including seven hackathons in twenty days</h2>
+      <h2 id="work-h">Fourteen builds since June 2025, including seven hackathons in twenty days</h2>
       <p>Each step is one build. The line is flat through my A-level year, then climbs: from 14 November to 3 December I built at seven hackathons, won one and took a bounty at another. Click a point, or open any row, for how it works.</p>
     </div>
-    <div class="chartbox"><svg id="chart" role="img" aria-label="Step chart of cumulative builds from June 2025 to December 2026. Three builds in summer 2025, flat through the A-level year, two in mid 2026, then eight between 14 November and 3 December 2026."></svg></div>
+    <div class="chartbox"><svg id="chart" role="img" aria-label="Step chart of cumulative builds from June 2025 to December 2026. Three builds in summer 2025, flat through the A-level year, two in mid 2026, then eight between 14 November and 3 December 2026 and one more on 17 December."></svg></div>
     <div class="chips" id="chips" role="group" aria-label="Filter projects"></div>
     <div id="plist"></div>
-    <p class="verdict"><strong>Thirteen observations in: reject <i>H</i><sub>0</sub>.</strong><span>A track win, a bounty and a top-10 finish from eight hackathons.</span></p>
+    <p class="verdict"><strong>Fourteen observations in: reject <i>H</i><sub>0</sub>.</strong><span>A track win, a bounty and a top-10 finish from nine hackathons.</span></p>
     <div class="oss" id="open-source">
       <div class="head">
         <h3 id="oss-h">Open source: two pull requests merged, six in review</h3>
@@ -646,6 +646,17 @@ stack:['Python','FastAPI','WebSockets','React','ElevenLabs','fal','Claude Haiku'
 flow:[['Push to talk','browser audio capture'],['Speech to text','streams while you talk'],['Parse','ATC grammar, Haiku fallback'],['Pilot logic','mistakes planned, never random'],['Readback','re-parsed before it is spoken'],['Pilot voice','0.41 s median, end to end']],
 links:[['Code on GitHub','https://github.com/tizzy1/VoiceVector']]},
 
+{id:'callit',name:'Call It',short:'Call It',date:'2026-12-17',when:'Dec 2026',lane:'agents',
+event:"Fulham kickoff() hackathon, Temporal's Build a Coach challenge",result:'Team of three, one afternoon',
+line:'A second-screen football game: call which player is fading, the AI coach goes on record too, and real tracking data settles every call.',
+pts:["Built in one afternoon as a team of three (47 commits). Fans tap the player they think is tiring; each call is sealed and settled at its due minute as called it, game slowed, still going or not enough data.",
+"The verdict separates a tired player from a slowing game: his high-speed running per tracked minute is compared with his own first 20 minutes and with his team-mates in the same line. SQL picks the numbers, code decides the verdict, and a guardrail replaces any coach line with a wrong number or an injury claim.",
+"Temporal runs the match: one Workflow holds it, one feeds it minute by minute, and every call is a child Workflow that waits for its due minute. Seven kinds of outside call are retried, heartbeating Activities, and the Workflow code has no outage handling.",
+"About a million SkillCorner tracking positions from a real A-League match load into ClickHouse and answer each query in tens of milliseconds. A kill test sends SIGKILL to the worker mid-match and replays every Workflow history: no call lost, none counted twice."],
+stack:['Python','Temporal','ClickHouse','Langfuse','FastAPI','React'],
+flow:[['Tap','a sealed call'],['Wait','child Workflow per call'],['Query','ClickHouse, tens of ms'],['Settle','code decides the verdict'],['Survive','retries and SIGKILL']],
+links:[]},
+
 {id:'clawback',name:'Clawback',short:'Clawback',date:'2026-12-03',when:'Dec 2026',lane:'agents',
 event:'NS27 Arctic Express, Helsinki, CREEM × Keenable track',result:'200 hackers competing for 40 seats to Lapland',
 line:'Proves when telecom operators charge loyal customers more than new ones for the identical plan, and helps them claw the difference back.',
@@ -694,9 +705,10 @@ flow:[['Deseasonalise','remove the intraday cycle'],['Regime','3-state HMM, filt
 links:[]},
 
 {id:'kinetic',name:'Kinetic Ring',short:'Kinetic Ring',date:'2026-11-21',when:'Nov 2026',lane:'voice',
-event:'Hackathon build, theme: rebuild something old for 2026',result:'Team of three',
+event:'KCL First Year Hackathon, theme: rebuild something old for 2026',result:'Team of three',
 line:'Living-room motion sports with just a laptop webcam: box a bot, keep goal or fight a friend online, coached by Snowflake Cortex.',
-pts:['Pose tracking (MediaPipe) runs in a Web Worker in the browser, so video never leaves the device; jab, cross, hook and uppercut are classified live from 3D pose.',
+pts:['I built the Snowflake backend and took it live on a real account, then added a motion recorder and replay scoring to tune the punch detectors on real webcam recordings.',
+'Pose tracking (MediaPipe) runs in a Web Worker in the browser, so video never leaves the device; jab, cross, hook and uppercut are classified live from 3D pose.',
 'Every punch becomes a row in Snowflake. Dynamic Tables roll punches into form and progress, and Cortex writes a schema-validated coach card after each round.',
 'Online one-on-one through a WebSocket relay, plus keyboard and mock-backend modes so it runs without a camera or the internet.'],
 stack:['TypeScript','three.js','MediaPipe','Snowflake','Express'],
@@ -787,7 +799,7 @@ const byDate=[...P].sort((a,b)=>T(a.date)-T(b.date));
 function drawChart(){
   const w=chart.clientWidth||chart.parentNode.clientWidth;if(!w)return;
   const narrow=w<640,h=narrow?340:390,L=narrow?96:134,R=narrow?10:18,Tp=14,B=42;
-  const t0=T('2025-05-01'),t1=T('2026-12-15');
+  const t0=T('2025-05-01'),t1=T('2026-12-31');
   const x=t=>L+(t-t0)/(t1-t0)*(w-L-R),n=byDate.length,y=i=>h-B-i*(h-B-Tp)/n;
   let d=`M${x(t0)},${y(0)}`;
   byDate.forEach((p,i)=>{d+=`H${x(T(p.date)).toFixed(1)}V${y(i+1).toFixed(1)}`});
