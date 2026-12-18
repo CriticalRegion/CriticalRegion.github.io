@@ -7,6 +7,19 @@
 <meta name="claude:search" content="A personal portfolio website for a student quant trader and hackathon builder. Visitors tilt a live 3D Galton board that builds a bell curve and tests its critical region, browse thirteen projects on a step-chart timeline with hover cards and expandable write-ups, poke at a playfully redacted case file, and race a mental-arithmetic game. A cobalt-and-paper poster look set in Computer Modern, with layered parallax and tilting cards, like a personal homepage or online CV.">
 <meta name="description" content="Sanjiv Karthikeyan: Economics, Finance and Data Science at Imperial College London, quant trader at Queen's Tower Exchange, and a hackathon winner building voice agents and trading research.">
 <meta name="theme-color" content="#1F2EDB">
+<link rel="canonical" href="https://sanjiv.uk/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sanjiv.uk/">
+<meta property="og:site_name" content="Sanjiv Karthikeyan">
+<meta property="og:title" content="Sanjiv Karthikeyan">
+<meta property="og:description" content="Economics, Finance and Data Science at Imperial. Quant trader at Queen's Tower Exchange, hackathon builder and open-source contributor.">
+<meta property="og:image" content="https://sanjiv.uk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sanjiv Karthikeyan, over a bell curve with its two tails marked in yellow">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Sanjiv Karthikeyan","url":"https://sanjiv.uk/","email":"mailto:sanjiv.karthikeyan@gmail.com","alumniOf":{"@type":"CollegeOrUniversity","name":"Imperial College London"},"knowsAbout":["Quantitative trading","Machine learning","Voice agents"],"sameAs":["https://github.com/CriticalRegion","https://uk.linkedin.com/in/sanjiv-karthikeyan-0347b82b0"]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%231F2EDB%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2714%27 fill=%27%23FFD43B%27/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"CMU Serif";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cmu-serif-500-roman.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-500-roman.woff2) format("woff2")}
@@ -63,13 +76,14 @@ a{color:inherit;text-underline-offset:3px}
 </style>
 <nav class="nav" aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Sanjiv Karthikeyan, back to top"><span class="mk" aria-hidden="true">sk</span><span class="nm">Sanjiv Karthikeyan</span></a>
+    <a class="brand" href="#top"><span class="mk" aria-hidden="true">sk</span><span class="nm">Sanjiv Karthikeyan</span></a>
     <ul>
       <li><a href="#work">Work</a></li>
       <li><a href="#tools">Tools</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#record">Record</a></li>
       <li><a href="#contact">Contact</a></li>
+      <li><a href="/Sanjiv_Karthikeyan_CV.pdf" download>CV</a></li>
     </ul>
   </div>
 </nav>
@@ -241,6 +255,18 @@ a{color:inherit;text-underline-offset:3px}
 .verdict span{font:500 16px/1.5 var(--sans);color:var(--soft)}
 .verdict strong{font:inherit}
 .verdict sub{font-size:.62em;font-style:normal}
+.oss{margin-top:clamp(64px,8vw,110px)}
+.oss h3{font-size:clamp(30px,3.4vw,46px)}
+.prs{list-style:none;padding:0;margin:0;columns:2 420px;column-gap:clamp(24px,4vw,56px)}
+.prs li{break-inside:avoid;display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;padding:16px 0;border-top:1px solid var(--rule)}
+.prs .lib{font:italic 500 18px/1.35 var(--serif);color:var(--soft)}
+.prs a{color:inherit;text-decoration:none}
+.prs a b{display:block;font-weight:500;line-height:1.4}
+.prs a:hover b{text-decoration:underline;text-underline-offset:3px}
+.prs a span{font-size:14.5px;color:var(--soft)}
+.prs .m a span{color:var(--ink);font-weight:600}
+.prs .m a span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--sig);margin-right:8px;box-shadow:0 0 0 1px rgb(14 17 53/.25)}
+@media(max-width:560px){.prs li{grid-template-columns:minmax(0,1fr)}}
 code{font:500 .9em/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--paper2);padding:2px 5px;border-radius:4px}
 @media(max-width:900px){.proj summary{grid-template-columns:minmax(0,1fr) 32px;gap:6px 16px}.when{grid-column:1;grid-row:1;padding-top:0}.ttl{grid-column:1}.res{grid-column:1}.chev{grid-column:2;grid-row:1/span 3}.pbody{grid-template-columns:minmax(0,1fr);padding:0 10px 36px}}
 </style>
@@ -255,6 +281,22 @@ code{font:500 .9em/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgr
     <div class="chips" id="chips" role="group" aria-label="Filter projects"></div>
     <div id="plist"></div>
     <p class="verdict"><strong>Thirteen observations in: reject <i>H</i><sub>0</sub>.</strong><span>A track win, a bounty and a top-10 finish from eight hackathons.</span></p>
+    <div class="oss" id="open-source">
+      <div class="head">
+        <h3 id="oss-h">Open source: two pull requests merged, six in review</h3>
+        <p>Fixes I've sent upstream to the machine-learning libraries I run models with, from GPU kernels to local inference.</p>
+      </div>
+      <ul class="prs" aria-labelledby="oss-h">
+      <li class="m"><span class="lib">bitsandbytes</span><a href="https://github.com/bitsandbytes-foundation/bitsandbytes/pull/2175" target="_blank" rel="noopener"><b>Sets the right thread limit for Blackwell sm_120 and sm_121 GPUs, the chip in the DGX Spark</b><span>#2175, merged</span></a></li>
+      <li class="m"><span class="lib">bitsandbytes</span><a href="https://github.com/bitsandbytes-foundation/bitsandbytes/pull/2174" target="_blank" rel="noopener"><b>Fixes the test hook so each test runs once, not twice</b><span>#2174, merged</span></a></li>
+      <li><span class="lib">llama.cpp</span><a href="https://github.com/ggml-org/llama.cpp/pull/33807" target="_blank" rel="noopener"><b>Fixes a startup crash in llama-server at batch size 1, with a regression test</b><span>#33807, in review</span></a></li>
+      <li><span class="lib">Ollama</span><a href="https://github.com/ollama/ollama/pull/20192" target="_blank" rel="noopener"><b>Honours use_mmap on Linux machines with integrated GPUs</b><span>#20192, in review</span></a></li>
+      <li><span class="lib">FlashAttention</span><a href="https://github.com/Dao-AILab/flash-attention/pull/3315" target="_blank" rel="noopener"><b>Checks head dimensions up front on SM120 GPUs</b><span>#3315, in review</span></a></li>
+      <li><span class="lib">bitsandbytes</span><a href="https://github.com/bitsandbytes-foundation/bitsandbytes/pull/2182" target="_blank" rel="noopener"><b>Handles empty tensors in CUDA blockwise quantisation</b><span>#2182, in review</span></a></li>
+      <li><span class="lib">NVIDIA CUTLASS</span><a href="https://github.com/NVIDIA/cutlass/pull/4017" target="_blank" rel="noopener"><b>Accepts debug{...} as a compact compile option in the CuTe DSL</b><span>#4017, in review</span></a></li>
+      <li><span class="lib">stable-diffusion.cpp</span><a href="https://github.com/leejet/stable-diffusion.cpp/pull/2560" target="_blank" rel="noopener"><b>Keeps WebM video output when the audio track cannot be added</b><span>#2560, in review</span></a></li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -551,6 +593,7 @@ code{font:500 .9em/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgr
     <a class="big" href="mailto:sanjiv.karthikeyan@gmail.com" id="mail-text">sanjiv.karthikeyan@gmail.com</a>
     <div class="row">
       <button type="button" class="btn c" id="copy">Copy address</button>
+      <a class="btn l" href="/Sanjiv_Karthikeyan_CV.pdf" download>Download CV (PDF)</a>
       <a class="btn l" href="https://github.com/CriticalRegion" target="_blank" rel="noopener">GitHub</a>
       <a class="btn l" href="https://uk.linkedin.com/in/sanjiv-karthikeyan-0347b82b0" target="_blank" rel="noopener">LinkedIn</a>
     </div>
@@ -721,7 +764,7 @@ links:[]}
 ];
 const lanes={voice:'Voice and vision',agents:'Agents and products',quant:'Quant and ML research'};
 
-$('#plist').innerHTML=P.map(p=>`<details class="proj" id="p-${p.id}" data-lane="${p.lane}"${p.open?' open':''}>
+$('#plist').innerHTML=P.map(p=>`<details class="proj" id="p-${p.id}" data-lane="${p.lane}"${p.open&&matchMedia('(min-width:901px)').matches?' open':''}>
 <summary><span class="when">${p.when}</span><span class="ttl"><b>${p.name}</b><span>${p.line}</span></span><span class="res${p.win?' win':''}">${p.result}<small>${p.event}</small></span><span class="chev" aria-hidden="true"></span></summary>
 <div class="pbody"><div><ul>${p.pts.map(t=>`<li>${t}</li>`).join('')}</ul><div class="stack">${p.stack.map(s=>`<span>${s}</span>`).join('')}</div><p class="links">${p.links.length?p.links.map(([t,u])=>`<a class="u" href="${u}" target="_blank" rel="noopener">${t}</a>`).join(''):'<span class="pv">Private repository, ask me for a walkthrough</span>'}</p></div>
 <figure class="flow" data-tilt="7"><figcaption>How it works</figcaption><div class="steps"><div class="rail" aria-hidden="true"><i class="pulse"></i></div><ol>${p.flow.map(([a,b])=>`<li><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol></div></figure></div></details>`).join('');
@@ -732,7 +775,7 @@ $$('.proj').forEach(d=>{if(d.open)sizeRail(d);d.addEventListener('toggle',()=>{i
 /* ---------- filter chips ---------- */
 let filt='all';
 const match=p=>filt==='all'||(filt==='win'?!!p.win:p.lane===filt);
-const chipDefs=[['all','All'],['win','Winners'],['voice',lanes.voice],['agents',lanes.agents],['quant',lanes.quant]];
+const chipDefs=[['all','All'],['win','Awards'],['voice',lanes.voice],['agents',lanes.agents],['quant',lanes.quant]];
 $('#chips').innerHTML=chipDefs.map(([k,t])=>{const n=k==='all'?P.length:P.filter(p=>k==='win'?p.win:p.lane===k).length;return `<button class="chip" type="button" data-k="${k}" aria-pressed="${k==='all'}">${t}<span>${n}</span></button>`}).join('');
 function applyFilter(k){filt=k;$$('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.k===k)));P.forEach(p=>{$('#p-'+p.id).hidden=!match(p)});drawChart()}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)applyFilter(b.dataset.k)});
@@ -757,7 +800,7 @@ function drawChart(){
   s+=`<text class="an" x="${(x(T('2025-08-10'))+x(T('2026-06-20')))/2}" y="${y(3)+24}" text-anchor="middle">A levels</text>`;
   if(!narrow){const X=x(T('2026-09-29'));s+=`<line class="gd" x1="${X}" x2="${X}" y1="${y(0)}" y2="${y(5)+8}"/><text class="an" x="${X-8}" y="${y(1.6)}" text-anchor="end">Imperial starts</text>`;}
   s+=`<path class="st" d="${d}"/>`;
-  byDate.forEach((p,i)=>{const cx=x(T(p.date)),cy=y(i+1);s+=`<a href="#p-${p.id}" class="pt${p.win?' w':''}${match(p)?'':' dim'}" data-id="${p.id}" aria-label="${p.name}, ${p.when}${p.tag?', '+p.tag:''}"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.win?7:5.5}"/><text x="${(cx-13).toFixed(1)}" y="${(cy+4.5).toFixed(1)}" text-anchor="end">${p.short}${p.tag?', '+p.tag:''}</text></a>`});
+  byDate.forEach((p,i)=>{const cx=x(T(p.date)),cy=y(i+1);s+=`<a href="#p-${p.id}" class="pt${p.win?' w':''}${match(p)?'':' dim'}" data-id="${p.id}" aria-label="${p.short}${p.tag?', '+p.tag:''}: ${p.name}, ${p.when}"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.win?7:5.5}"/><text x="${(cx-13).toFixed(1)}" y="${(cy+4.5).toFixed(1)}" text-anchor="end">${p.short}${p.tag?', '+p.tag:''}</text></a>`});
   chart.setAttribute('viewBox',`0 0 ${w} ${h}`);chart.setAttribute('height',h);chart.innerHTML=s;
 }
 chart.addEventListener('click',e=>{const a=e.target.closest('a.pt');if(!a)return;e.preventDefault();const el=$('#p-'+a.dataset.id);if(el.hidden)applyFilter('all');el.open=true;sizeRail(el);el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});$('summary',el).focus({preventScroll:true})});
