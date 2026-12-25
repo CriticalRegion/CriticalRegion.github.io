@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sanjiv Karthikeyan</title>
+<meta name="description" content="Projects by Sanjiv Karthikeyan, in a city you can explore.">
+<meta name="theme-color" content="#04141a">
+<link rel="preload" href="fonts/cmu-serif-500-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="city" aria-hidden="true"></canvas>
+<div id="stage"></div>
+<div id="ui">
+  <header><button id="name" data-go="home" aria-label="Sanjiv Karthikeyan, skip to the ending">Sanj<span class="i">i</span>v Karthikeyan</button><nav><button data-do="menu">Projects</button><button data-do="sound" aria-pressed="false">Sound off</button></nav></header>
+  <article id="card" aria-live="polite"></article>
+  <aside id="lift-wrap" aria-label="Projects"><ol id="lift"></ol></aside>
+  <footer><button data-do="back" id="back">Back</button><button data-do="next" id="next">Next</button></footer>
+  <button id="close" data-do="closeDemo">Back to the room</button>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
