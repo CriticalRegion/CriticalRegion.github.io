@@ -77,7 +77,7 @@ export default async function glider(ctx, A, B) {
   }
 
   return {
-    seconds: S, flood: 0, sets: [night], blur: 0,
+    seconds: S, flood: 0, sets: [night, { scene: A.scene, bring: [G, cards] }, { scene: night, bring: [G, cards] }, { scene: B.scene, bring: [G, cards] }], blur: 0,
     exposure: A.exposure, bloom: A.bloom,
     update(u, dt, now) {
       const t = u * S, part = t < CITY ? 'A' : t < ROOM ? 'city' : 'B', scene = scenes[part];

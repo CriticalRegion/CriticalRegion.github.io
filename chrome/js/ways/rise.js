@@ -1,38 +1,15 @@
 import * as T from 'three';
-import { rehearse } from '../engine/rehearse.js';
-export { rehearse };
+import { breathe } from '../engine/breathe.js';
 import { PLAN } from '../plan.js';
 import { SIGNS } from '../engine/signs.js';
-import { clamp, ease, lerp, rng, span } from '../engine/maths.js';
+import { bump, clamp, ease, lerp, rng, span } from '../engine/maths.js';
+import { track } from '../engine/motion.js';
+import { column, crown, studio } from './lib/rise-metal.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const step = (x, a, b) => ease(span(x, a, b));
 const rad = Math.PI / 180;
 
-
-// These small pieces of Dot share the live cube but never enter it themselves.
-// The two long highlights are the white lamp and the amber trouble light.
-function silver(ctx) {
-  return new T.ShaderMaterial({
-    uniforms: { surroundings: ctx.dot.u.uEnv },
-    vertexShader: `varying vec3 N,V;
-      void main(){
-        vec4 p=modelMatrix*vec4(position,1.);
-        V=p.xyz-cameraPosition; N=vec3(vec4(normalMatrix*normal,0.)*viewMatrix);
-        gl_Position=projectionMatrix*viewMatrix*p;
-      }`,
-    fragmentShader: `uniform samplerCube surroundings;varying vec3 N,V;
-      void main(){
-        vec3 n=normalize(N), r=reflect(normalize(V),n);
-        vec3 c=textureCube(surroundings,r).rgb*mix(1.,.38,smoothstep(.68,1.,n.y));
-        c+=vec3(.21,.39,.51)*smoothstep(.18,.34,r.y)*(1.-smoothstep(.63,.78,r.y));
-        c+=vec3(.8,.95,1.)*1.65*(1.-smoothstep(.04,.085,abs(r.x+.4)));
-        c+=vec3(1.,.61,.27)*1.6*(1.-smoothstep(.02,.045,abs(r.x-.57)));
-        c+=vec3(.58,.71,.79)*pow(1.-abs(dot(n,normalize(V))),4.);
-        gl_FragColor=vec4(c*(1.-.42*max(n.y,0.)),1.);
-      }`,
-  });
-}
 
 export function substitute(kit) {
   const g = new T.Group(), shell = kit.mat('paint', { color: '#b08848', rust: .6 }), steel = kit.mat('metal');
@@ -53,197 +30,30 @@ export function substitute(kit) {
   return g;
 }
 
-function gift(ctx, A, model, metal) {
-  const { kit } = ctx, root = new T.Group(), at = A.dot.at;
-  const old = A.bot || A.scene.getObjectByName('tank_mouth')?.parent?.parent;
-  root.position.copy(A.sweeper?.isVector3 ? A.sweeper : V(at.x - 1.45, at.y, at.z));
-  const ground = root.position.y;
-  root.rotation.y = Math.atan2(root.position.z - at.z, at.x - root.position.x);
-  root.add(model); A.scene.add(root);
-  const node = name => model.getObjectByName(name);
-  const neck = node('neck'), head = node('lamp'), lid = node('tank_lid'), tank = node('tank');
-  const mouth = node('tank_mouth'), lens = node('lamp_centre');
-  const pose = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x * rad, y * rad, z * rad, 'YZX'));
-  const tired = pose(34, -9, -7), low = pose(22, 0, 0), kind = pose(24, 28, -22), kindLight = pose(-17, 0, 0);
-  const start = pose(-16, 25, 29), high = pose(-8, 0, 0);
-  const main = new T.PointLight('#c4eafd', 1.4, 2.4), rim = new T.PointLight('#ff9964', 1.1, 2);
-  main.position.set(-.35, .68, .55); rim.position.set(.36, .42, -.46);
-  const lamp = kit.spot('#ffefcd', .24, [0, 0, .01], [0, 0, 1], { angle: .45, far: 1.3 });
-  lens.add(lamp); root.add(main, rim);
-  root.add(kit.card(.48, 1, '#fff2ca', 3, [1, .4, -.7]), kit.card(.12, .6, '#caf6ff', 5, [.55, .44, .8]));
-  const geo = new T.CylinderGeometry(1, 1, 1, 28, 28, true), verts = geo.attributes.position;
-  const rest = verts.array.slice(), flow = new T.Mesh(geo, metal);
-  const pool = new T.Mesh(new T.SphereGeometry(1, 48, 20), metal);
-  const drop = new T.Mesh(new T.SphereGeometry(1, 24, 18), metal);
-  const waves = Array.from({ length: 3 }, () => new T.Mesh(new T.TorusGeometry(1, .018, 6, 64), metal));
-  // Also show the spill in the floor mirror; suppress it for the cube capture.
-  const spill = new T.Group();
-  spill.add(flow, pool, drop, ...waves);
-  root.add(spill);
-  const hide = { material: { uniforms: {} }, set visible(v) { spill.visible = v; } };
-  kit.mirrors.add(hide);
-  const p = V(), eye = V(), focus = V();
-  const throat = new T.Group(), pipe = kit.mat('metal', { rust: .69, grime: .84, damp: .67 });
-  throat.position.copy(at); throat.position.y += 2.54;
-  A.scene.add(throat);
-  for (const y of [0,.22]) {
-    const ring = new T.Mesh(new T.TorusGeometry(.79,.072,12,64),pipe);
-    ring.position.y = y; ring.rotation.x = Math.PI*.5; throat.add(ring);
-  }
-  const grate = new T.InstancedMesh(new T.CylinderGeometry(.031,.04,.37,8),pipe,24);
-  const M = new T.Matrix4();
-  for(let i=0;i<24;i++) grate.setMatrixAt(i,M.makeTranslation(.79*Math.cos(i*Math.PI/12),.11,.79*Math.sin(i*Math.PI/12)));
-  throat.add(grate);
-  const glint = new T.PointLight('#ffc47e', 1.5, 1.88);
-  glint.position.set(.42,-.45,.61).add(throat.position); A.scene.add(glint);   // always there, dark until the grate is: a new light would rebuild every shader
-  const column = fountain(metal);
-  const crest = new T.Mesh(new T.SphereGeometry(.154,24,18),metal);
-  crest.position.y=.32;
-  crest.scale.set(.88,1.26,.96);
-  crest.layers.set(2);
-  column.group.add(crest);
-  A.scene.add(column.group);
-  root.updateMatrixWorld(true);
-  const size0 = model.scale.x, parts = [root, glint, throat, column.group];
-  for (const o of parts) o.visible = false;
-  return {
-    eye, focus, parts, old,
-    update(t) {
-      const bow = .76*step(t,.65,1.51)+.24*step(t,1.7,1.94);
-      const kindest = step(t, 1.97, 2.62), tilt = step(t, 2.31, 3.99);
-      root.visible = t > 0;
-      model.scale.setScalar(t < 4.67 ? size0 : 1e-4); lamp.intensity = t < 4.67 ? .24 : 0;      // shrunk, not hidden: its lamp has to stay in the count
-      throat.visible = t > 3.62; glint.visible = t > 0; glint.intensity = throat.visible ? 1.5 : 0;
-      column.group.visible = t > 4.28;
-      if (column.group.visible) {
-        column.update(t,at);
-        column.group.position.y += step(t,4.28,5.04)*3.15-.47;
-      }
-      root.position.y = lerp(ground, at.y - .006, step(t, 0, 1.25));
-      if (old) old.visible = !root.visible;
-      neck.quaternion.slerpQuaternions(start, tired, bow).slerp(kind, kindest);
-      head.quaternion.slerpQuaternions(high, low, bow).slerp(kindLight, kindest);
-      head.rotation.x += .093*step(t,2.77,3.99);
-      lid.rotation.x = -123 * rad * step(t, 1.78, 2.36);
-      tank.rotation.z = -105 * rad * tilt;
-      root.worldToLocal(mouth.getWorldPosition(p));
-      const pour = step(t, 2.44, 2.73), last = step(t, 3.64, 4.05);
-      flow.visible = pour > 0 && last < .999;
-      if (flow.visible) {
-        for (let i = 0; i < verts.count; i++) {
-          const a = lerp(last, pour, .5 - rest[3 * i + 1]), s = a * a;
-          const r = (.023 - .008 * (1 - a) ** 5 + .025 * s ** 5 + .002 * Math.sin(t * 26 - a * 15)) * (1 - last);
-          verts.setXYZ(i, p.x + .115 * a - .012 + rest[3 * i] * r, p.y * (1 - s) + .002,
-            p.z + r * rest[3 * i + 2] * (1.7 - .6 * a));
-        }
-        verts.needsUpdate = true; geo.computeVertexNormals();
-      }
-      const spread = step(t, 2.58, 3.73);
-      pool.position.set(.374 + .144 * spread, .009, -.087);
-      pool.scale.set(.31 * spread, .019 * spread, .18 * spread);
-      const dribble = span(t, 3.87, 4.32);
-      drop.visible = dribble > 0 && dribble < 1;
-      drop.position.copy(p); drop.position.x += .071 * dribble;
-      drop.position.y *= 1 - dribble * dribble;
-      drop.scale.set(.011, .018, .011).multiplyScalar(step(dribble, 0, .4));
-      waves.forEach((m, i) => {
-        const s = span(t, 2.7 + i * .31, 3.85 + i * .31);
-        m.visible = s > 0 && s < 1;
-        m.position.set(.367, .008 - s * .011, -.087);
-        m.rotation.x = Math.PI / 2;
-        m.scale.set(.28 * s, .24 * s, .13);
-      });
-      const close = step(t, 1.65, 3.66);
-      root.localToWorld(eye.set(.63, .24 + .13 * close, .97 - .112 * close));
-      root.localToWorld(focus.set(.08 + .11 * close, .19 + .016*close, .025 - .09 * close));
-    },
-    dispose() {
-      if (old) old.visible = true;
-      kit.mirrors.delete(hide);
-      glint.removeFromParent(); throat.removeFromParent(); throat.traverse(o=>o.geometry?.dispose()); grate.dispose();
-      column.group.removeFromParent(); column.group.traverse(o=>o.geometry?.dispose());
-      model.scale.setScalar(size0); root.removeFromParent(); model.removeFromParent();
-      root.traverse(o => o.geometry?.dispose());
-    },
-  };
-}
-
 // What is still standing in each room, straight out of the room itself. [model, x, y, z, turn, scale]
 // x is towards the side Dot is not on; things with z above 0 lean out over the drop, a hand's width from the lens.
 const KEEP = {
   coins:    [['coin-table', 1.75, 0, -.75, -.5, 1.05], ['chandelier', 1.25, 1.55, .85, .4, .92]],
   booths:   [['booth', 1.55, 0, -.35, -.42, 1.12], ['booth', 3.35, 0, -1.3, -.75, 1.12], ['booth', -2.3, 0, -2.5, .35, 1.1]],
-  loom:     [['loom', .75, 0, -2.75, -.16, .86]],
-  sealed:   [['sealed-pod', 1.95, -.1, -.95, -.35, .98]],
-  platform: [['station-clock', 1.42, 0, .55, -.22, 1.42], ['platform-bench', 1.1, 0, -2.6, -.12, 1.1]],
   ring:     [['robot-left', 2.05, 0, -.35, -1.15, 1.18], ['robot-right', -3.05, 0, -1.75, 1.05, 1.0]],
-  gate:     [['flood-gate', .9, -.7, -2.9, -.1, .86]],
   barber:   [['barber-chair', 1.55, 0, .35, -.75, 1.65]],
   desk:     [['council-window', 1.65, 0, -.55, -.38, 1.3], ['crowd', -2.6, 0, -1.7, .6, 1.12]],
   sleeper:  [['hospital-bed', 1.75, 0, -.1, -.95, 1.45]],
-  claw:     [['claw-gantry', 1.55, .1, -.25, -.3, 1.02]],
-  stadium:  [['flap-board', 1.35, 1.05, -.95, -.28, 1.0], ['crowd', 2.3, 0, -.15, -.7, .98], ['crowd', -2.9, 0, -1.9, .5, 1.08]],
   tower:    [['tower-console', 1.75, 0, -.25, -.55, 1.4]],
   blocks:   [['rescue-tent', 1.55, 0, -3.1, -.32, .74], ['crowd', 1.9, 0, .2, -.8, .96]],
 };
-/** While the visitor is still reading the files: fetch the props, build the climb, and draw all of it once out of sight. */
-let early = null;
-export function prepare(ctx, A) {
-  if (early && early.A !== A) early = null;
-  if (early) return early;
-  early = (async () => {
-    for (const n of new Set(Object.values(KEEP).flat().map(k => k[0]))) {
-      const g = await ctx.kit.model(n), seen = new Set();
-      g?.traverse(o => { for (const m of [].concat(o.material || [])) for (const v of Object.values(m)) if (v?.isTexture) seen.add(v); });
-      for (const t of seen) { ctx.app.renderer.initTexture(t); await new Promise(r => setTimeout(r, ctx.app.busy ? 0 : 60)); }
-    }
-    const metal = silver(ctx), shaft = await floors(ctx, metal);
-    const machine = gift(ctx, A, await ctx.kit.model('sweeper-cracked') || substitute(ctx.kit), metal);
-    await rehearse(ctx, shaft.scene);
-    await rehearse(ctx, A.scene, machine.parts, [machine.old]);
-    return { metal, shaft, machine };
-  })();
-  early.A = A;
-  early.catch(() => { early = null; });
-  return early;
-}
-
-function fountain(metal) {
-  const group = new T.Group(), streams = [];
-  for (let i=0;i<7;i++) {
-    const g = new T.CylinderGeometry(1,1,1,22,72,true);
-    const m = new T.Mesh(g,metal);
-    m.layers.set(2); m.frustumCulled=false;
-    group.add(m);
-    streams.push({ g, rest:g.attributes.position.array.slice() });
-  }
-  return { group, update(f, p) {
-    group.position.copy(p);
-    for(let i=0;i<streams.length;i++) {
-      const { g,rest }=streams[i], v=g.attributes.position;
-      for(let j=0;j<v.count;j++) {
-        const d=(.5-rest[j*3+1])*9, a=i*2.399+d*(.55+i*.12)-f*.77;
-        const r=(i ? .083-i*.007 : .24)*(.84+.22*Math.sin(a*4)+.11*Math.sin(a*8.2))*(.46+.54*step(d,0,1.2));
-        const arc=(i ? .24+i*.062 : .091)*step(d,0,1.83);
-        const twist=rest[3*j]*Math.sin(a)+rest[j*3+2]*Math.cos(a);
-        const wave=.024*Math.sin(d*9-f*5)*step(d,0,1);
-        v.setXYZ(j, Math.sin(a)*arc+rest[j*3]*r-.12*d*Math.sin(f*.6)+wave, .34-d+.075*twist*step(d,0,.54),
-          Math.cos(a)*arc+rest[j*3+2]*r);
-      }
-      v.needsUpdate=true;g.computeVertexNormals();
-    }
-  } };
-}
-
-async function floors(ctx, metal) {
+// The rooms on the way up. [room, which side its own things are on, what the metal becomes there (none: it is only passed)]
+const ROUTE = [['coins', 1, 'coin'], ['booths', 1], ['ring', -1, 'glove'], ['barber', 1, 'bottle'], ['desk', -1, 'hand'], ['sleeper', -1], ['tower', 1, 'plane'], ['blocks', -1, 'house']];
+/** The cut-away: a scene of its own. The engine compiles and warms it, so all that happens here is the building, in small steps. */
+async function floors(ctx) {
   const { kit } = ctx, scene = new T.Scene();
   scene.background = new T.Color('#04090c'); scene.fog = new T.FogExp2('#0a171c', .034);
   scene.environment = kit.ambient('#5c737b', '#22303a', '#1a100b', 1);
   const slabs = kit.mat('concrete', { color: '#5d584e', damp: .9, grime: .8, soot: .35 }), rust = kit.mat('metal', { rust: .7 }), rubber = kit.mat('rubber');
-  const route = PLAN.filter(p => p.id !== 'roof' && p.id !== 'home' && p.id !== 'redacted').reverse(), FLOOR = -1.42;
+  const route = ROUTE.map(([file]) => PLAN.find(p => p.file === file)), FLOOR = -1.42;
   const tint = new T.Color(), white = new T.Color('#ffeedd'), hung = [], r = rng(77);
   const floor = (plan, i) => {
-    const g = new T.Group(), side = i % 2 ? -1 : 1;                       // side: where the room's own things are
+    const g = new T.Group(), side = ROUTE[i][1];                       // side: where the room's own things are
     g.position.y = i * 4.8; scene.add(g);
     const sig = SIGNS[plan.file], sign = kit.signFor(plan.file, { h: .74, px: 640, letters: 'cut', colour: plan.colour, missing: [], dying: [], k: .9 });
     sign.position.set(-side * (ctx.camera.aspect < 1 ? 1.05 : 2.3), 1.98, -2.3);
@@ -256,21 +66,22 @@ async function floors(ctx, metal) {
     g.add(kit.cables([-4.6, 2.75, -3.6], [4.6, 2.65, -3.4], 4, { sag: .05, seed: i }), kit.cables([side * 1.4, FLOOR - .3, -.3], [side * 2.9, FLOOR - 1.6, .2], 3, { sag: .5, seed: i + 40, spread: .5 }));
     g.visible = false;
     hung.push(...(KEEP[plan.file] || []).map(async ([name, x, y, z, turn, k]) => {
-      const m = await kit.model(name); if (!m || g.userData.closed) return;
+      const m = await kit.model(name); if (!m || g.userData.closed || g.visible) return;                 // too late for a room that is already in the picture: nothing pops in
       m.position.set(side * x, FLOOR + y, z); m.rotation.y = side * turn; m.traverse(o => { o.userData.kept = true; }); m.scale.setScalar(k); g.add(m);
     }));
     return { plan, g, sign, n: sig.text.length, side };
   };
   const levels = [];                                                     // one at a time, so the room below never stops
-  for (const [i, plan] of route.entries()) { levels.push(floor(plan, i)); await new Promise(r => setTimeout(r, ctx.app.busy ? 0 : 50)); }
+  for (const [i, plan] of route.entries()) { levels.push(floor(plan, i)); await breathe(); }
   // Three sets of lamps climb with us, so the number of lights never changes and nothing stops to recompile.
   const sets = [0, 1, 2].map(() => {
     const back = new T.PointLight('#fff', 0, 9), face = new T.PointLight('#fff', 0, 8);
     scene.add(back, face); return { back, face };
   });
   scene.add(new T.HemisphereLight('#a9c4d2', '#3a2417', .5));
-  await Promise.race([Promise.all(hung), new Promise(done => setTimeout(done, 9000))]);
-  const pillar = fountain(metal);
+  // Wait for what stands in the rooms. We are early, so there is time; only somebody who has already pressed Next should not wait long for it.
+  let all = false, late = 0; Promise.all(hung).then(() => { all = true; }); const from = performance.now();
+  while (!all) { const now = performance.now(); if (ctx.app.busy) late ||= now + 4000; if (late && now > late || now - from > 40000) break; await new Promise(done => setTimeout(done, 40)); }
   const hatch = new T.Group();
   hatch.position.y = route.length * 4.8;
   scene.add(hatch);
@@ -287,148 +98,135 @@ async function floors(ctx, metal) {
     const r = .09 + j*.036, pipe = new T.Mesh(new T.CylinderGeometry(r,r,84,16),j%2 ? rust : kit.mat('rubber'));
     pipe.position.set(side*(3.57+j*.34),31,1.1+j*.09);scene.add(pipe);
   }
-  const cards = new T.Group();
-  cards.add(kit.card(.43, 9, '#bcf4ff', 3, [-2.4, 0, 2]), kit.card(.48, 7, '#ffb175', 2, [2, 2, .35]),
-    kit.card(6,.22,'#9bd5e2',1.5,[0,2.2,3]), kit.card(3.2, .31, '#e0f4ff', 2, [0, -.91, 3]));
-  for(let i=-4;i<=4;i++) cards.add(kit.card(i%3 ? .14 : .33, 4.7, '#9ecde8', i%3 ? .43 : 1.3, [i*.8,0,3.4]));
-  const sizes = { rail:.85, wall:1.18, sheet:1.24, wave:1.26, bottles:1.38, light:1.38 };
-  scene.add(pillar.group, cards);
-  const eye = V(), focus = V();
+  const shine = studio(); scene.add(shine);
   scene.traverse(o => { if (o.isMesh) o.castShadow = false; });
-  let held;
   return {
-    scene, eye, focus,
-    update(t) {
-      const f = (t - 5.56) / .49, y = f * 4.8;
-      hatch.visible = f > 9; warning.intensity = hatch.visible ? 25 : 0;
+    scene, shine,
+    /** f: how many floors up we are */
+    update(t, f) {
+      hatch.visible = f > levels.length - 2.2; warning.intensity = hatch.visible ? 25 : 0;
       for (let i = 0; i < levels.length; i++) {
         const { sign, n, g, plan, side } = levels[i], d = f - i;
         g.visible = Math.abs(d) < 1.5;
         if (!g.visible) continue;
-        const on = step(d, -.95, -.38);
+        const on = step(d, -1.3, -.62);
         sign.power = on; sign.update(t, ctx.calm); sign.scale.x = Math.min(1, 3.1 / sign.w);
         for (let j = 0; j < n; j++) sign.letter(j, step(d, -.95 + .36 * j / n, -.7 + .36 * j / n));
         const { back, face } = sets[i % 3]; tint.set(plan.colour);
         back.color.copy(tint); back.position.set(side * .5, i * 4.8 + 1.35, -3.35); back.intensity = 4 + 40 * on;
         face.color.copy(tint).lerp(white, .42); face.position.set(-side * .9, i * 4.8 + 1.7, 2.3); face.intensity = (4 + 58 * on) * (plan.file === 'gate' ? 3 : 1);
       }
-      const i = clamp(Math.floor(f), 0, levels.length - 1), j = Math.min(i + 1, levels.length - 1);
-      const { dot } = ctx;
-      const morph = step(f - i, .29, .77);
-      if(morph === 0 || morph === 1) {
-        const shape = levels[morph ? j : i].plan.shape;
-        if (held !== shape || dot.shape !== shape) dot.to(shape,0);
-        held = shape;
-      } else {
-        held = null;
-        dot.between(levels[i].plan.shape, levels[j].plan.shape, morph);
-      }
-      const shape = levels[i].plan.shape, next = levels[j].plan.shape;
-      const phase = step(f-i,.12,.87);
-      dot.scale = lerp(sizes[shape] || 1.59, sizes[next] || 1.59, phase);
-      const bank = step(f,11.35,11.84)*(1-step(f,12.2,12.71));
-      dot.rotation.set(.22 + .49*bank, .51 * Math.cos(f * Math.PI)+.41*bank, -.32*bank);
-      dot.position.set(-.95 * Math.cos(clamp(f,0,levels.length-1) * Math.PI), y - .33, .35);
-      dot.floor = -.05; dot.ripple = .02; dot.glow = .05;
-      pillar.update(f,dot.position);
-      const swell = 1 + .83*Math.sin(phase*Math.PI);
-      pillar.group.scale.set(swell,1,swell);
-      cards.position.copy(dot.position);
-      // swing towards whatever is coming past next
-      eye.set(.75 * Math.cos(clamp(f,0,levels.length-1) * Math.PI), y + .72, ctx.camera.aspect < 1 ? 7.6 : 4.75);
-      focus.set(.12 * Math.cos(f * Math.PI), y - .06, -.6); dot.look(focus);
     },
     dispose() {
       for (const { sign, g } of levels) { sign.dispose(); g.userData.closed = true; }
       scene.traverse(o => { if (o !== ctx.dot.mesh && !o.userData.kept) o.geometry?.dispose(); if(o.isInstancedMesh) o.dispose(); });
       scene.environment.dispose();
-      lamps.dispose(); roofLight.dispose();
+      lamps.dispose(); roofLight.dispose(); shine.material.dispose();
     },
   };
 }
 
-const burst = { melt: .10, limbs: [
-  [0, .34, 0, .17, .05, .74, .02, .24], [.05, .74, .02, .23, .20, 1.10, .0, .15], [.20, 1.10, 0, .14, .47, 1.40, -.05, .05], [.47, 1.40, -.05, .05, .66, 1.36, -.04, .035],
-  [-.06, .82, .03, .14, -.36, 1.02, .08, .06], [-.36, 1.02, .08, .06, -.47, .90, .10, .042], [.78, 1.52, -.06, .045, .80, 1.53, -.06, .045], [-.52, 1.22, .1, .03, -.52, 1.23, .1, .03]], slabs: [] };
+// The film, in seconds. Out of the water, up through the rooms, out on to the roof.
+const LONG = 9.8, OUT = 1.6, ROOF = 7.35, FLOOR_H = 4.8, HEAD = .52, SIZE = 1.9;
+const STOPS = [[0, 2.22], [2, 3.20], [3, 4.12], [4, 5.02], [6, 6.0], [7, 6.86]];                       // [which floor, when we are level with it]
+const LAST = crown(1, 0), FIRST = crown(1, OUT), forms = [FIRST, ...ROUTE.flatMap(r => r[2] ? [r[2]] : []), LAST], times = [OUT - .1, ...STOPS.map(s => s[1]), ROOF + .1];
+const floorAt = track([[OUT, -.84, 1.5], ...STOPS.map(([f, t]) => [t, f, .78]), [ROOF, 7.86, 1.45]]);
+const speedAt = t => (floorAt(Math.min(ROOF, t + .01)) - floorAt(Math.max(OUT, t - .01))) / (Math.min(ROOF, t + .01) - Math.max(OUT, t - .01));
+const across = track([[-2, 0], [-1, -.12], ...STOPS.map(([f]) => [f, -.72 * ROUTE[f][1]]), [8, 0], [9, 0]], { tight: true });
+const beside = track([[0, 0], [OUT, .1], ...STOPS.map(([f, t]) => [t, .62 * ROUTE[f][1]]), [ROOF, .1], [LONG, 0]], { tight: true });
+const swung = track([[OUT, 0], ...STOPS.flatMap(([, t], i) => [[t - .30, i % 2 ? .42 : -.42], [t + .30, i % 2 ? -.42 : .42]]), [ROOF, 0]], { tight: true });
+const lift = track([[.50, 0, 0], [.80, .15, 1.4], [OUT, 2.5, 1.45 * FLOOR_H]], { free: true });
+const G = 12, V0 = 1.45 * FLOOR_H, H0 = .22, UP = V0 / G, TOP = H0 + V0 * V0 / (2 * G), DOWN = ROOF + UP + Math.sqrt(2 * TOP / G);
 
 export default async function rise(ctx, A, B) {
-  const { kit, dot, app, audio, camera } = ctx;
-  const { metal, shaft, machine } = await prepare(ctx, A); early = null;
-  const pos = V(), look = V(), target = V(), view = { pos, look, fov: 42, phoneFov: 65 };
-  const state = { scene: A.scene }, mask = camera.layers.mask;
-  const erupt = fountain(metal);
-  B.scene.add(erupt.group); erupt.group.visible = false;
-  await rehearse(ctx, B.scene, [erupt.group]);
-  const hero = V(), origin = B.dot.at;
+  const { dot, app, audio } = ctx, shaft = await floors(ctx), dusk = studio(7), dawn = studio(7);
+  A.scene.add(dusk); B.scene.add(dawn);                                                                                    // hidden by the engine until we start; it has faded to nothing by the end
+  const pos = V(), look = V(), head = V(), eye = V(), focus = V(), view = { pos, look, fov: 42, phoneFov: 65 }, state = { scene: A.scene };
   const style = document.createElement('style');
   style.textContent = 'body.rising :is(header,#lift-wrap,#back){visibility:hidden}body.rising #next{opacity:.58;padding:6px 10px}';
-  document.head.append(style);
-  const phone = c => c.phoneFov ?? Math.min(80, c.fov * 1.45);
-  let last = -1, home0 = null;
+  const phone = c => c.phoneFov ?? Math.min(80, c.fov * 1.45), tall = ctx.camera.aspect < 1, pool = A.dot.at, home = B.dot.at;
+  const reach0 = A.reachAt ? A.reachAt(0) : null, smooth = x => x * x * (3 - 2 * x);
+  let last = -1, flow = null;
+  const past = (t, at) => last < at && t >= at;
+
+  /** Which two things it is between at this moment, and how far. */
+  const metal = (t, o, end) => {
+    if (end) return column(end, end, 0, o);
+    let i = 0; while (i < forms.length - 2 && t > times[i + 1]) i++;
+    const m = (times[i] + times[i + 1]) / 2, w = Math.min(.31, (times[i + 1] - times[i]) * .42), k = span(t, m - w, m + w);
+    return column(forms[i], forms[i + 1], k, { ...o, swell: { at: lerp(2.7, -.1, span(t, m - .60, m)), k: bump(span(t, m - .60, m + .05)) } });
+  };
+  /** Where the lens is, measured from the metal: the same on both sides of every cut. */
+  const frame = (t, x, speed) => { const s = beside(t), late = .30 * Math.tanh((speed - 5) / 6); eye.set(s - x, 1.15 - late, tall ? 7.2 : 4.4); focus.set(.10 * s - x * .9, .50 - late * 1.1, -.9); };      // the metal runs ahead when it surges, and the lens catches up
+
   return {
-    seconds: ctx.calm ? 22 : 14.5, flood: 0,
+    seconds: ctx.calm ? 16 : LONG, flood: 0, sets: [shaft.scene, B.scene],
     update(u, dt) {
-      const t = u * 14.5;
-      document.body.classList.toggle('rising', t > .14 && t < 14.42);
-      camera.layers.enable(2);
-      this.flood = step(t, 4.74, 5.07) - step(t, 5.07, 5.41) + step(t, 12.06, 12.53) - step(t, 12.53, 13.15);
-      this.exposure = 1.55; this.bloom = .21;
-      if (t < 5.07) {
-        state.scene = A.scene; A.dim?.(1 - .86 * step(t, .5, 1.6) * (1 - step(t, 3.75, 4.6))); A.update?.(t, dt); machine.update(t);
-        const c = A.camera, down = step(t, 0, 1.37), up = step(t, 3.75, 4.97);
-        const launch = step(t,4.29,5.06);
-        pos.lerpVectors(c.pos, machine.eye, down).lerp(target.copy(A.dot.at).add(look.set(.17, .64, 2.3)), up);
-        pos.y += .55 * Math.sin(Math.PI * down) * (1 - up);                 // up and over the file on its box
-        target.copy(A.dot.at); target.y += .19 + 1.69*launch;
-        look.lerpVectors(c.look, machine.focus, down).lerp(target, up);
-        view.fov = lerp(c.fov, 39.5, down)+15*up; view.phoneFov = lerp(phone(c), 69 + 12 * step(t, 1.9, 2.65), down);
-        this.exposure = lerp(A.exposure ?? 1.7, 1.42, down); this.bloom = lerp(A.bloom ?? .28, .15, down);
-        dot.position.copy(A.dot.at); dot.rotation.set(0, lerp(A.dot.turn || 0, -1.2, A.reachAt ? step(t, .82, 1.5) : down), 0);
-        if (A.sweeper?.isVector3) dot.position.lerp(A.sweeper,.16*step(t,2.83,3.82));
-        dot.position.y=A.dot.at.y;
-        dot.scale = A.dot.size; dot.floor = A.dot.floor || 0; dot.glow = .12 * (1 - down);
-        dot.visible = !A.dot.hidden || down > .1;
-        const home = step(t, 0, .82);
-        if (A.reachAt && t < .82) dot.to(A.reachAt(1 - home), 0);
-        else if (A.reachAt) dot.between(home0 ||= A.reachAt(0), 'puddle', step(t, .82, 1.5));
-        else if (A.dot.shape !== 'puddle') dot.between(A.dot.shape || 'drop', 'puddle', down);
-        else if (dot.shape !== 'puddle') dot.to('puddle', 0);
-        dot.look(down ? machine.focus : A.dot.look); dot.ripple = .15 * (1 - down) + launch * .2;
-      } else if (t < 12.53) {
-        dot.visible = true;
-        shaft.update(t); state.scene = shaft.scene;
-        pos.copy(shaft.eye); look.copy(shaft.focus);
-        view.fov = 52; view.phoneFov = 74;
+      const t = u * LONG;
+      if (!flow) { flow = [dot.flow, dot.tail, dot.ground]; document.head.append(style); }
+      document.body.classList.toggle('rising', t > .1 && t < LONG - .1);
+      dot.visible = true;
+      if (t < OUT) {
+        // Lets go of the drum, runs back into the pool, and the pool stands up.
+        state.scene = A.scene; A.update?.(app.t, dt); A.dim?.(1 - .9 * ease(span(t, .7, OUT - .1)));
+        const h = lift(t), c = A.camera, S = A.dot.size, size = lerp(S, SIZE, ease(span(t, .5, OUT))), w = smooth(span(t, 0, 1.3));
+        const back = smooth(span(t, 0, .46)), gone = ease(span(t, .30, .72)), stand = ease(span(t, .12, .95)), D = h / size;
+        head.copy(pool); head.y += h; dusk.position.copy(head).y += .9; dusk.u.t.value = t; dusk.u.k.value = ease(span(t, .35, 1.45)); dusk.visible = t > .3;
+        const src = A.reachAt ? back < 1 ? A.reachAt(1 - back) : reach0 : null, r = S / size, q = .12 * stand;
+        const draw = l => { const o = l.slice(), n = j => { o[j] = lerp(o[j] * r, 0, gone); o[j + 1] = lerp(o[j + 1] * r, .1, gone) - D; o[j + 2] = lerp(o[j + 2] * r, 0, gone); o[j + 3] = lerp(o[j + 3] * r, -.12, gone); }; n(0); n(4); return o; };
+        const extra = { limbs: gone < 1 && src ? src.limbs.map(draw) : [], slabs: [[0, .012 - D, .01, lerp(.47, .40, stand), .05, lerp(.27, .36, stand), 0, 1], [.18 * r, .01 - D, .1 * r, .34 * lerp(1, .8, stand), .04, .22, 0, 1]] };
+        // up to 32 parts at once: while the arm is still coming home there is only a dome under it; the tongues come out of the dome when it has gone in
+        const rear = ease(span(t, .66, 1.42)), splash = crown(rear, t, lerp(.22, 1, rear)), deepest = Math.max(D, .04), foot = [0, -D, 0, lerp(.02, .36, stand), 0, -D + .16 * stand, 0, lerp(.01, .24, stand)];
+        const dome = [0, -D, 0, .24 * stand - .12 * (1 - stand), 0, .10 * stand, 0, .25 * stand - .12 * (1 - stand)];
+        const limbs = gone < 1 && src ? [...extra.limbs, foot, dome] : [...column(splash, splash, 0, { deep: deepest }).limbs.map(l => { const o = l.slice(); for (const j of [0, 4]) o[j + 1] = Math.max(o[j + 1], -D); return o; }), foot];
+        dot.to({ limbs, slabs: gone < 1 && src ? extra.slabs : [...extra.slabs, ...splash.slabs], melt: src ? lerp(src.melt, .15, ease(span(t, .02, .5))) : lerp(.15, .22, rear) }, 0);
+        dot.scale = size; dot.floor = (A.dot.floor || 0) - D; dot.position.copy(head); dot.rotation.set(0, lerp(A.dot.turn || 0, 0, gone), 0);
+        dot.glow = .008; dot.ripple = lerp(.15, .5, stand); dot.flow = lerp(1, .3, span(t, .3, .9)); dot.tail = 1 - span(t, 0, .3); dot.look(A.dot.look);
+        frame(t, across(floorAt(OUT)), lift.velocity(t)); pos.lerpVectors(c.pos, eye.add(head), w); look.lerpVectors(c.look, focus.add(head), w);
+        view.fov = lerp(c.fov, 52, w); view.phoneFov = lerp(phone(c), 74, w);
+        this.exposure = lerp(A.exposure ?? 1.7, 1.55, w); this.bloom = lerp(A.bloom ?? .28, .21, w);
+      } else if (t < ROOF) {
+        // One column, every room, and never the same thing twice.
+        const f = floorAt(t), x = across(f), deep = 3.4; shaft.update(app.t, f); state.scene = shaft.scene;
+        head.set(x, f * FLOOR_H - HEAD, .35); frame(t, x, speedAt(t) * FLOOR_H);
+        const yaw = Math.atan2(eye.x, eye.z) * .85 + swung(t), foot = (across(f - deep * SIZE / FLOOR_H) - x) / SIZE;
+        dot.to(metal(t, { deep, lean: [foot * Math.cos(yaw), foot * Math.sin(yaw)] }), 0);
+        dot.position.copy(head); dot.rotation.set(0, yaw, 0); dot.scale = SIZE; dot.floor = -6; dot.ground = head.y - 9; dot.flow = .3; dot.tail = 0; dot.ripple = .22; dot.glow = .02;
+        shaft.shine.position.copy(head).y += .9; shaft.shine.u.t.value = t; pos.copy(eye).add(head); look.copy(focus).add(head); dot.look(pos);
+        view.fov = 52; view.phoneFov = 74; this.exposure = 1.55; this.bloom = .21;
       } else {
-        dot.visible = true;
-        state.scene = B.scene; B.update?.(t, dt);
-        const arrive = step(t, 13.32, 14.5), c = B.camera;
-        const bounce = Math.sin(span(t,12.58,13.9)*Math.PI);
-        pos.copy(origin).add(hero.set(1.72, .61 + bounce, 3.6)).lerp(c.pos, arrive);
-        look.copy(origin).add(hero.set(0,.67 + .62*bounce,0)).lerp(c.look,arrive);
-        view.fov = lerp(51,c.fov,arrive); view.phoneFov = lerp(78, phone(c),arrive);
-        dot.position.copy(origin); dot.position.y += 1.66 * bounce;
-        dot.scale = lerp(.97,B.dot.size,step(t,13.46,13.95)); dot.floor = B.dot.floor || 0; dot.glow = .12; dot.ripple = .15;
-        dot.rotation.set(0, B.dot.turn || 0, 0); dot.look(B.dot.look);
-        if(t<13.92) dot.between(burst,'puddle',step(t,13.59,13.92));
-        else dot.between('puddle',B.dot.shape,step(t,13.92,14.5));
-        erupt.group.visible = t<13.89;
-        if (erupt.group.visible) erupt.update(t,dot.position);
-        if (last<13.89 && t>=13.89) audio.play('splash');
-        this.exposure = B.exposure; this.bloom = B.bloom;
+        // Out of the roof, hangs, falls back into itself, spreads, and sits up.
+        state.scene = B.scene; B.update?.(app.t, dt);
+        dawn.position.copy(home).y += 1.2; dawn.u.t.value = t; dawn.u.face.value = .5 * ease(span(t, ROOF, LONG)); dawn.u.k.value = .85 * (1 - smooth(span(t, DOWN + .1, LONG - .15)));
+        const s = t - ROOF, c = B.camera, h = t < DOWN ? Math.max(0, H0 + V0 * s - .5 * G * s * s) : 0, w = smooth(span(t, ROOF + .15, LONG - .35));
+        const size = lerp(SIZE, B.dot.size, ease(span(t, ROOF + .3, DOWN))), D = h / size, flat = ease(span(t, DOWN - .20, DOWN + .24)), wide = 1 - Math.exp(-7 * span(t, DOWN - .3, LONG)) * Math.cos(9 * span(t, DOWN - .3, LONG)), sit = span(t, DOWN + .26, LONG - .12);
+        head.copy(home); head.y += h;
+        const pan = [[0, .012 - D, 0, lerp(.34, .55, wide), lerp(.09, .05, wide), lerp(.30, .42, wide), 0, 1], [.20 * wide, .01 - D, .06 * wide, .3 + .08 * wide, .045, .26 + .05 * wide, 0, 1]];
+        if (sit <= 0) {
+          const body = metal(t, { deep: Math.max(D, .04) }, crown(1 + .75 * ease(span(t, ROOF + .2, DOWN)), t - ROOF));
+          const low = l => { const o = l.slice(); for (const j of [0, 4]) { o[j + 1] = Math.max(o[j + 1], -D) * (o[j + 1] > 0 ? 1 - flat : 1); o[j + 3] = lerp(o[j + 3], -.12, flat); } return o; };
+          const bell = body.slabs.map(o => [o[0], o[1] * (1 - flat), o[2], o[3], lerp(o[4], .03, flat), o[5], o[6], o[7]]);
+          dot.to({ limbs: [...body.limbs.map(low), [0, -D, 0, .36 * (1 - flat), 0, -D + .16 * (1 - flat), 0, .22 * (1 - flat)]], slabs: [...pan, ...(flat < 1 ? bell : [])], melt: lerp(.23, .15, flat) }, 0);
+        } else if (sit < 1) dot.between({ limbs: [[0, .01, 0, .03, 0, .01, 0, .03]], slabs: pan, melt: .16 }, B.dot.shape, sit, 'pour');
+        else if (dot.shape !== B.dot.shape) dot.to(B.dot.shape, 0);
+        dot.position.copy(head); dot.scale = size; dot.floor = (B.dot.floor || 0) - D; dot.rotation.set(0, B.dot.turn || 0, 0); dot.look(B.dot.look);
+        dot.flow = lerp(.3, 1, span(t, DOWN - .1, DOWN)); dot.tail = 0; dot.glow = .12; dot.ripple = lerp(.3, .15, wide);
+        frame(ROOF, across(floorAt(ROOF)), lerp(V0, 5, ease(span(s, 0, .6)))); pos.lerpVectors(eye.add(head), c.pos, w); look.lerpVectors(focus.add(head), c.look, w);
+        view.fov = lerp(52, c.fov, w); view.phoneFov = lerp(74, phone(c), w);
+        this.exposure = lerp(1.55, B.exposure, w); this.bloom = lerp(.21, B.bloom, w);
+        dot.ground = home.y + (B.dot.floor || 0);
+        if (past(t, DOWN)) { audio.play('splash'); dot.knock({ x: 0, y: -1, z: 0 }, .8); dot.spill(4, { x: 0, y: 2.6, z: 0 }, .8); }
       }
       app.view(null, view);
-      if (last < 2.26 && t >= 2.26) audio.play('clink');
-      if (last < 2.65 && t >= 2.65) audio.play('splash');
-      if (last < 4.04 && t >= 4.04) audio.play('plip');
-      for (let j = 0; j < 14; j++) if (last < 5.41 + j * .49 && t >= 5.41 + j * .49) audio.note(j % 5);
+      if (t < OUT) { dot.ground = pool.y; if (past(t, .92)) dot.spill(5, { x: 0, y: 3.6, z: .4 }, .55); }
+      if (past(t, .5)) audio.play('plip');
+      STOPS.forEach(([, at], j) => { if (past(t, at - .2)) audio.note(j % 5); });
       last = t;
       return state;
     },
     dispose() {
-      document.body.classList.remove('rising'); style.remove(); A.dim?.(1);
-      camera.layers.mask = mask; machine.dispose(); shaft.dispose(); metal.dispose();
-      erupt.group.removeFromParent(); erupt.group.traverse(o => o.geometry?.dispose());
+      shaft.dispose(); for (const m of [dusk, dawn]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } if (!flow) return;                                  // made ahead of time and never shown: nothing else was touched
+      document.body.classList.remove('rising'); style.remove(); A.dim?.(1); [dot.flow, dot.tail, dot.ground] = flow;
     },
   };
 }

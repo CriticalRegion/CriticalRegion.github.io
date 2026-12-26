@@ -52,7 +52,7 @@ export function spikes(ctx, o = {}) {
 
 /** Threads: each is held at two points, fat where it is held and hair-thin between. ends: put(i, ax, ay, az, bx, by, bz, thin, flare) */
 export function threads(ctx, n) {
-  const g = new T.InstancedBufferGeometry(), c = new T.CylinderGeometry(1, 1, 1, 9, 56, true).translate(0, .5, 0); g.index = c.index; g.setAttribute('position', c.attributes.position); const a = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage), b = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage); g.setAttribute('aA', a); g.setAttribute('aB', b); g.instanceCount = n; const d = ctx.dot.u;
+  const g = new T.InstancedBufferGeometry(), c = new T.CylinderGeometry(1, 1, 1, 7, 34, true).translate(0, .5, 0); g.index = c.index; g.setAttribute('position', c.attributes.position); const a = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage), b = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage); g.setAttribute('aA', a); g.setAttribute('aB', b); g.instanceCount = n; const d = ctx.dot.u;
   const u = { uEnv: d.uEnv, uEye: { value: new T.Vector3(.3, .8, .5) }, uTint: d.uTint, uT: { value: 0 }, uWave: { value: .02 }, uBeads: { value: 0 }, uLight: { value: new T.Color(0, 0, 0) } };
   const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms: u,
     vertexShader: `attribute vec4 aA, aB; uniform float uT, uWave, uBeads; varying vec3 vN, vW; varying float vS;

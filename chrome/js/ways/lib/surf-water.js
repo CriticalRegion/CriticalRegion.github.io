@@ -4,6 +4,8 @@
 // water where it really would, and shines through the lip where the water is thin.
 import * as T from 'three';
 import { clamp, lerp, rng } from '../../engine/maths.js';
+import { breathe } from '../../engine/breathe.js';
+import { compile } from '../../engine/rehearse.js';
 
 const N = 16, SPANS = N - 3;
 // [z forward, height], front to back. Heights are for a wave one unit tall and are multiplied up.
@@ -33,17 +35,21 @@ vec3 world(vec3 p,vec3 d,float lod){float side=d.x>0.?1.:-1.,t=max((side*uMap.w-
   vec3 w=wall(side,h.zy,lod)*mix(1.,.45,under),s=uTop*(.30+.6*smoothstep(.1,.9,d.y));float top=smoothstep(uMap.z*.90,uMap.z,h.y),far=1.-exp(-t*.020);return mix(mix(w,uHaze,far),s,top);}
 vec3 around(vec3 p){return uAmb+wall(-1.,vec2(p.z,2.6),6.4)*(.5-p.x/uMap.w*.42)+wall(1.,vec2(p.z,2.6),6.4)*(.5+p.x/uMap.w*.42);}`;
 
-/** Photograph the two walls of a scene, straight on, into textures that keep their real brightness. */
-export function portrait(renderer, scene, { x = 0, half = 3.6, z0, z1, high = 12, px = 2048, py = 256, hide = [] }) {
-  const cam = new T.OrthographicCamera(-(z1 - z0) / 2, (z1 - z0) / 2, high, 0, .02, half + 2.4), out = [], was = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, seen = hide.map(o => o.visible), fog = scene.fog;
-  cam.layers.enable(2); cam.layers.enable(4); cam.layers.enable(5); hide.forEach(o => o.visible = false); scene.fog = null; renderer.shadowMap.autoUpdate = false;
+/** Photograph the two walls of a scene, straight on, into textures that keep their real brightness. Its materials and pictures are made ready first, so that this does not stop the page. */
+export async function portrait(ctx, scene, { x = 0, half = 3.6, z0, z1, high = 12, px = 2048, py = 256, hide = [] }) {
+  const renderer = ctx.app.renderer; await compile(ctx, scene, [], hide); for (const t of ctx.app.textures({ scene })) if (t.image && !t.isVideoTexture) { renderer.initTexture(t); await breathe(4); }
+  const cam = new T.OrthographicCamera(-(z1 - z0) / 2, (z1 - z0) / 2, high, 0, .02, half + 2.4), out = [];
+  cam.layers.mask = ctx.app.camera.layers.mask | 1 << 2 | 1 << 4 | 1 << 5;
   for (const side of [-1, 1]) {
+    await breathe(0); const was = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, seen = hide.map(o => o.visible), fog = scene.fog, thick = fog?.density;
+    hide.forEach(o => o.visible = false); if (fog?.isFogExp2) fog.density = 0; else scene.fog = null; renderer.shadowMap.autoUpdate = false;      // fog of no thickness: taking it away would mean a second version of every material
     const rt = new T.WebGLRenderTarget(px, py, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, anisotropy: 4 });
     cam.position.set(x, 0, (z0 + z1) / 2); cam.up.set(0, 1, 0); cam.lookAt(x + side, 0, (z0 + z1) / 2);
     if (side < 0) { cam.left = (z1 - z0) / 2; cam.right = -(z1 - z0) / 2; } else { cam.left = -(z1 - z0) / 2; cam.right = (z1 - z0) / 2; } // both read left to right along +z
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(); renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam); out.push(rt);
+    renderer.setRenderTarget(was); renderer.shadowMap.autoUpdate = auto; scene.fog = fog; if (fog?.isFogExp2) fog.density = thick; hide.forEach((o, i) => o.visible = seen[i]);
   }
-  renderer.setRenderTarget(was); renderer.shadowMap.autoUpdate = auto; scene.fog = fog; hide.forEach((o, i) => o.visible = seen[i]); return { left: out[0], right: out[1], z0, z1, high, half, dispose() { out.forEach(o => o.dispose()); } };
+  return { left: out[0], right: out[1], z0, z1, high, half, dispose() { out.forEach(o => o.dispose()); } };
 }
 
 export class Wave {

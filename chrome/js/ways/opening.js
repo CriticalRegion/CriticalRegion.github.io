@@ -1,26 +1,81 @@
 import * as T from 'three';
 import { buildBillboard } from '../world/billboard.js';
 import { ease, lerp, rng, span } from '../engine/maths.js';
+import { shudder, track } from '../engine/motion.js';
 import { rehearse } from '../engine/rehearse.js';
 
 const LEAD = 1.8;                                            // seconds of darkness and floodlights before the clock starts
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const step = (t, a, b) => ease(span(t, a, b));
 
-// A timed dolly track. Tangents are in metres/second, not metres/keyframe.
-function track(keys) {
-  const tangent = keys.map(([t, p], i) => {
-    if (!i || i === keys.length - 1) return V();
-    const [a, A] = keys[i - 1], [b, B] = keys[i + 1];
-    return B.clone().sub(A).multiplyScalar(1 / (b - a));
-  });
-  return (t, out) => {
-    let i = 0;
-    while (i + 2 < keys.length && keys[i + 1][0] < t) i++;
-    const [a, A] = keys[i], [b, B] = keys[i + 1], s = span(t, a, b);
-    return out.lerpVectors(A, B, s * s * (3 - 2 * s))
-      .addScaledVector(tangent[i], (b - a) * s * (1 - s) ** 2)
-      .addScaledVector(tangent[i + 1], (b - a) * s * s * (s - 1));
+const PINCH = 4.95, HIT = 14.5;                                // the thread breaks; Dot meets the roof
+// Film time against real time: the poster is read at its own pace, the fall and the walk back into the room are quicker.
+const WARP = track([[-LEAD, -LEAD, 1], [5.3, 5.3, 1], [9.85, 11.4], [11.25, 12.9], [12.6, HIT], [14.95, 16.9], [17.6, 20.8, 1.1]]);
+const LONG = 17.6 + LEAD;
+
+// Loose metal that is not Dot's own body: the thread it hangs by, the crown it throws up, the beads that run home.
+function liquid(ctx, root) {
+  const metal = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { sky: ctx.dot.u.uEnv },
+    vertexShader: `varying vec3 N,E;void main(){vec4 p=modelMatrix*vec4(position,1.);vec3 n=normal;
+      #ifdef USE_INSTANCING
+        p=modelMatrix*instanceMatrix*vec4(position,1.);n=mat3(instanceMatrix)*n;
+      #endif
+      E=p.xyz-cameraPosition;N=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*p;}`,
+    fragmentShader: `uniform samplerCube sky;varying vec3 N,E;void main(){vec3 e=normalize(E),n=normalize(N);if(dot(n,e)>0.)n=-n;
+      vec3 r=reflect(e,n),c=textureCube(sky,r).rgb*1.15;float f=pow(1.-abs(dot(n,e)),4.);
+      c+=vec3(.62,.76,.86)*(f*.7+.9*smoothstep(.86,.97,dot(r,normalize(vec3(-.5,.72,.48)))));gl_FragColor=vec4(c,1.);}` });
+  const mesh = (g, n) => { const m = n ? new T.InstancedMesh(g, metal, n) : new T.Mesh(g, metal); m.layers.set(2); m.frustumCulled = false; root.add(m); return m; };
+  const thread = mesh(new T.CylinderGeometry(1, 1, 1, 20, 48, true)), tv = thread.geometry.attributes.position, t0 = tv.array.slice();
+  const N = 132, H = 12, crown = mesh(new T.PlaneGeometry(1, 1, N, H)), cv = crown.geometry.attributes.position;
+  const beads = mesh(new T.SphereGeometry(1, 16, 12), 30), at = new T.Object3D(), r = rng(41);
+  const fly = Array.from({ length: 26 }, (_, i) => ({ a: (i + r() * .7) / 26 * Math.PI * 2, out: .8 + r() * 1.7, up: 1.3 + r() * 1.7, s: .016 + r() * r() * .034, back: .62 + r() * .42 }));
+  const left = [[.30, .040, .16], [.52, .058, 0], [.72, .030, .07], [.02, .062, .42]].map(([w, s, wait]) => ({ w, s, wait, p: V() }));
+  return {
+    /** a: where it is stuck, b: the middle of Dot, sag: 0..1 how far drawn, gone: seconds since it broke */
+    hang(a, b, sag, gone) {
+      thread.visible = sag > .02 && gone < .34;
+      if (!thread.visible) return;
+      const back = gone > 0 ? 1 - Math.pow(1 - span(gone, 0, .3), 2) : 0, reach = gone > 0 ? .46 * (1 - back) + .03 : 1;
+      const wire = lerp(.105, .007, Math.pow(sag, .62)), root0 = lerp(.17, .085, sag) * (1 - .5 * back);
+      for (let j = 0; j < tv.count; j++) {
+        const w = .5 - t0[j * 3 + 1], q = w * reach;
+        let rad = wire * (1 - .35 * Math.exp(-(((w - .46) / .16) ** 2))) + root0 * Math.exp(-((w / .13) ** 2)) + .11 * Math.exp(-(((1 - w) / .2) ** 2));
+        if (gone > 0) rad = root0 * Math.exp(-((w / .4) ** 2)) * Math.sqrt(Math.max(0, 1 - w * w)) + (.007 + .03 * back) * Math.sqrt(Math.max(0, 1 - w ** 6));
+        tv.setXYZ(j, lerp(a.x, b.x, q) + t0[j * 3] * rad, lerp(a.y, b.y, q), lerp(a.z, b.z, q) + t0[j * 3 + 2] * rad);
+      }
+      tv.needsUpdate = true; thread.geometry.computeVertexNormals();
+    },
+    /** what the thread leaves behind: beads that let go one after another and catch Dot up */
+    follow(a, b, dotAt, gone) {
+      for (let i = 0; i < left.length; i++) {
+        const d = left[i], s = gone - d.wait, join = step(gone, .55 + .13 * i, 1.12 + .16 * i);
+        d.p.lerpVectors(a, b, d.w); if (s > 0) d.p.y -= 3.1 * s * s; d.p.z += .1 * Math.max(0, s);
+        at.position.lerpVectors(d.p, dotAt, join); const long = 1 + Math.min(.6, Math.max(0, s));
+        at.rotation.set(0, 0, 0); at.scale.set(1 / Math.sqrt(long), long, 1 / Math.sqrt(long)).multiplyScalar(gone > 0 && join < 1 ? d.s * Math.min(1, gone / .05) : 0); at.updateMatrix(); beads.setMatrixAt(26 + i, at.matrix);
+      }
+    },
+    /** s: seconds since the landing, k: how big it is */
+    burst(s, k) {
+      crown.visible = s > 0 && s < .72;
+      if (crown.visible) {
+        const R = k * (.24 + .62 * Math.pow(s, .62)), up = k * 1.05 * Math.pow(Math.sin(Math.PI * Math.pow(s / .72, .62)), 1.1), thin = 1 - span(s, .3, .72);
+        for (let j = 0; j <= H; j++) for (let i = 0; i <= N; i++) {
+          const w = j / H, a = i / N * Math.PI * 2, f = .5 + .5 * Math.cos(a * 13 + .9 * Math.sin(a * 3)), tip = Math.pow(f, 1.6) * (.75 + .25 * Math.sin(a * 5 + 1));
+          const h = w * up * (.42 + .78 * tip * Math.min(1, s * 7)), rad = R + k * (.2 * w * w + .07 * tip * w * w * w) + k * .05 * Math.exp(-w * 7) - k * .012 * Math.sin(w * 9);
+          cv.setXYZ(j * (N + 1) + i, Math.sin(a) * rad, h * (.25 + .75 * thin) + .004, Math.cos(a) * rad);
+        }
+        cv.needsUpdate = true; crown.geometry.computeVertexNormals();
+      }
+      for (let i = 0; i < fly.length; i++) {
+        const d = fly[i], home = span(s, d.back, d.back + .5), hop = 2 * d.up / 9.8;
+        let y = d.up * s - 4.9 * s * s; if (s > hop) { const q = s - hop, v = d.up * .34; y = Math.max(0, v * q - 4.9 * q * q); }
+        const rad = (k * .22 + d.out * (1 - Math.exp(-2.6 * s)) / 2.6 * 1.25) * (1 - home * home), flat = y > .002 ? 1 : .68;
+        at.position.set(Math.sin(d.a + home * .5) * rad, y + d.s * flat * .9, Math.cos(d.a + home * .5) * rad); at.rotation.set(0, 0, 0);
+        at.scale.set(d.s * (1.5 - .5 * flat), d.s * flat, d.s * (1.5 - .5 * flat)).multiplyScalar(s > .02 && home < 1 ? Math.min(1, s / .08) : 0); at.updateMatrix(); beads.setMatrixAt(i, at.matrix);
+      }
+      beads.instanceMatrix.needsUpdate = true;
+    },
+    dispose() { metal.dispose(); beads.dispose(); },
   };
 }
 
@@ -237,27 +292,25 @@ export default async function opening(ctx, _, roof) {
   const start = b.group.position.clone().add(b.dotPosition);
   const mask = camera.layers.mask;
   camera.layers.enable(2);
-  const leash = new T.Mesh(new T.CylinderGeometry(.028, .024, 1, 16),
-    new T.MeshStandardMaterial({ envMap: dot.u.uEnv.value, roughness: .08, metalness: 1, envMapIntensity: 1.65 }));
-  leash.layers.set(2); root.add(leash);
-  const axis = V(0, 1, 0);
-  const flight = track([[4.7, start.clone().add(V(0, -.14, .21))],
-    [5.4, start.clone().add(V(-.12, -1.81, 1.32))], [6.15, V(14, 32, -44)],
+  const size1 = roof.dot.size, loose = liquid(ctx, root), hung = start.clone().add(V(0, -.62, .2));
+  const flight = track([[PINCH, hung, V(0, -1.5, .5)], [5.6, start.clone().add(V(-.5, -2.5, 1.35))], [6.4, V(14.6, 32.2, -44)],
     [7.95, V(3.37, 28, -26)], [9.5, V(4, 21.4, -17.8)], [11.4, V(1.2, 11.2, -8)],
-    [12.45, V(1.2, 9.5, -7.65)], [13.2, V(.88, 7.7, -5.8)], [14.64, V(0, .13, 0)]]);
-  const boom = track([[4.7, V(.22, -.11, .83)], [5.5, V(.64, .11, 1.5)], [6.4, V(.12, -.48, 2.3)],
-    [7.95, V(-.62, -.25, 1.85)], [9.5, V(-.76, .34, 2.65)], [10.52, V(.49, 1.28, 1.76)],
-    [11.48, V(.63, -.4, 2.1)], [12.44, V(-.45, -.56, 4.1)], [13.32, V(-1, .5, 2.2)],
-    [14.64, V(-.21, .135, 1.21)], [16.6, V(.05, .21, 1.37)], [18.7, V(.32, .51, 1.36)]]);
+    [12.45, V(1.2, 9.5, -7.65)], [13.2, V(.88, 7.4, -5.8)], [HIT, V(0, .5 * size1, 0), V(-.5, -9.5, 4.2)]]);
+  // The camera falls with it, but it has weight: it is still coming down when Dot has already hit.
+  const arriving = track([[13.2, flight(13.2, V()), flight.velocity(13.2, V())], [HIT + .55, V(0, .13, 0), V(0, -.25, .1)], [HIT + 1.3, V(0, .13, 0)]]);
+  const boom = track([[PINCH, V(.42, -.06, 1.5)], [5.7, V(.7, .05, 1.75)], [6.5, V(.2, -.44, 2.1)],
+    [7.95, V(-.62, -.25, 1.75)], [9.5, V(-.76, .34, 2.1)], [10.52, V(.49, .95, 1.7)],
+    [11.48, V(.6, -.4, 2)], [12.44, V(-.45, -.5, 2.9)], [13.32, V(-.9, .5, 2.1)],
+    [HIT + .1, V(-.21, .3, 1.55)], [16.6, V(.05, .24, 1.5)], [18.7, V(.32, .51, 1.36)]]);
   const cross = crossing(ctx, root, car);
-  const rain = kit.rain(2250, [11, 9, 11], { length: .255 }), strip = kit.card(.46, 2, '#b1edff', 3, [-1, .8, .8]);
+  const rain = kit.rain(2250, [11, 9, 11], { length: .255 }), strip = kit.card(.7, 2.6, '#c4f0ff', 4.5, [-1, .8, .8]), ember = kit.card(.34, 2.4, '#ffb070', 3.5, [1.1, .2, .7]);
   const fill = new T.DirectionalLight('#ffc393', .8); fill.position.set(-3, 6, 5);
-  root.add(rain, strip, fill);
+  root.add(rain, strip, ember, fill);
   const patrol = new T.Group(), spot = kit.spot('#fff3d9', 1.2, [0, .31, .09], [0, 0, .7], { angle: .39 });
   if (cleaner) patrol.add(cleaner);
   const neck = cleaner?.getObjectByName('neck');
   const beam = new T.Group(); beam.add(spot); root.add(patrol, beam);
-  const p = V(), pos = V(), look = V(), aim = V(), delta = V(), target = V(), f = roof.camera;
+  const p = V(), c = V(), down = V(0, -1, 0), pos = V(), look = V(), aim = V(), delta = V(), target = V(), f = roof.camera;
   const view = { pos, look, fov: 42, phoneFov: 62 };
   const frame = { scene };
   const taut = { melt:.28, limbs: [[0,.42,0,.435,0,.42,0,.435],[0,.49,0,.32,0,1.06,-.05,.066]] };
@@ -279,27 +332,22 @@ export default async function opening(ctx, _, roof) {
   const cue = (at, sound, t) => { if (last < at && t >= at) audio.play(sound); };
   audio.bed('none');
   return {
-    seconds: calm ? 32.6 : 20.8 + LEAD, flood: 0,
+    seconds: calm ? 28 : LONG, flood: 0,
     update(u, dt) {
-      const t = u * (20.8 + LEAD) - LEAD, lift = step(t, 3.42, 4.7), push = step(t, 3, 4.65);
-      const release = step(t, 4.7, 5.25), hit = step(t, 14.43, 14.73), stand = step(t, 16.42, 17.85);
-      const join = step(t, 17.68, 20.65), vanish = 1 - step(t, 15.8, 18.7);
+      const t = u >= 1 ? 20.8 : WARP(u * LONG - LEAD), lift = step(t, 3.42, 4.7), push = step(t, 2.75, 4.2);
+      const release = step(t, PINCH, PINCH + .6), hit = step(t, HIT, HIT + .2), stand = step(t, 15.3, 16.85);
+      const join = step(t, 17.3, 20.65), vanish = 1 - step(t, 15.8, 18.7), gone = t - PINCH, sag = span(t, 3.5, PINCH);
       page.update(t);
       root.visible = u < 1;
       if (original) original.visible = t >= 10.4;
       b.group.visible = t < 10.4;
-      flight(t, p);
-      const tremble = calm ? 0 : Math.sin(t * 34) * Math.sin(lift * Math.PI) * .011;
-      if (t < 4.7) p.copy(start).add(delta.set(tremble, -.14 * lift ** 4, .06 + .15 * lift));
-      leash.visible = t > 4.03 && t < 5.13;
-      if (leash.visible) {
-        leash.position.lerpVectors(start, p, .5);
-        const thin = 1 - step(t, 4.66, 5.13);
-        leash.scale.set(thin, delta.subVectors(p, start).length(), thin);
-        leash.quaternion.setFromUnitVectors(axis, delta.normalize());
-      }
+      // It fills, sags, and creeps; then its own weight wins, quicker and quicker, until the thread cannot hold it.
+      if (gone < 0) { const k = .2 * step(sag, 0, .5) + .8 * sag ** 3.4; p.lerpVectors(start, hung, k); p.z = start.z + .06 + .14 * lift; if (!calm) p.x += .012 * Math.sin(t * 9) * sag * (1 - sag); }
+      else flight(Math.min(t, HIT), p);
+      loose.hang(start, p, sag, gone); loose.follow(start, hung, p, gone);
       const size = lerp(b.dotRadius * 2.9, .39, step(t, 3.8, 4.7)) * step(t,3.24,3.62);
-      dot.scale = lerp(size, roof.dot.size, step(t, 12.7, 14.6));
+      dot.scale = lerp(size, size1, step(t, 12.7, 14.3));
+      loose.burst(t - HIT, size1);
       const early = t < .15 - LEAD;                               // drawn once in the dark, so it is ready when its moment comes
       if (early) dot.scale = .02;
       dot.visible = (early || t >= 3.24) && (u < 1 || !roof.dot.hidden);
@@ -307,38 +355,46 @@ export default async function opening(ctx, _, roof) {
       dot.floor = lerp(-.05, roof.dot.floor || 0, hit); dot.glow = 0;
       dot.ripple = lerp(.025, .15, stand);
       dot.position.copy(p).add(landing);
-      dot.position.y = lerp(dot.position.y - dot.scale * .5, landing.y, hit);
+      dot.position.y = t >= HIT ? landing.y : dot.position.y - dot.scale * .5;
+      if (last < PINCH && t >= PINCH && last > 0) dot.knock(down, .9);
+      if (last < HIT && t >= HIT && last > 0) dot.knock(down, 1.2);
+      if (last < 15.75 && t >= 15.75 && last > 0) dot.knock(down, .35);
       const jump = span(t, 18.5, 19.1);
       dot.position.y += .16 * jump * (1 - jump);
       if (stand < 1) settled = false;
-      if (t > 11.4 && t < 13.15 && !calm) {
+      if (sag > 0 && gone < .16 && t < 6) {                       // drawn out towards the thread it hangs from
+        const k = step(sag, .1, .85) * (1 - span(gone, 0, .16)), limb = taut.limbs[1];
+        limb[3] = lerp(.32, .3, k); limb[5] = .49 + .56 * k; limb[6] = -.1 * k; limb[7] = lerp(.3, .075, k); dot.to(taut, 0);
+      } else if (t > 11.4 && t < 13.15 && !calm) {
         const stretch = step(t,11.4,12.25)*(1-step(t,12.6,13.15));
         const limb = taut.limbs[1];
         limb[5] = .49+.57*stretch;
-        limb[6] = -.05*stretch;
+        limb[6] = -.05*stretch; limb[3] = .32; limb[7] = .066;
         dot.to(taut,0);
       }
-      else if (t < 14.43) { if (dot.shape !== 'marble') dot.to('marble', 0); }
-      else if (t < 16.42) dot.between('marble', 'puddle', hit);
+      else if (t < HIT) { if (dot.shape !== 'marble') dot.to('marble', 0); }
+      else if (stand <= 0) dot.between('marble', 'puddle', hit);
       else if (stand < 1) dot.between('puddle', roof.dot.shape || 'drop', stand);
       else if (!settled) { dot.to(roof.dot.shape || 'drop', 0); settled = true; }
       boom(t, delta);
-      pos.copy(p).add(delta);
-      look.copy(p);
-      look.y -= .092 * push * (1 - release);
-      look.y += .17 * step(t, 4.67, 5.16) * (1-step(t,5.3,5.93));
+      // While it hangs the lens holds the place it hangs from as well, so the stretch can be seen.
+      if (gone < .75) { c.copy(start); c.y -= .3 * step(sag, 0, .9) + .06; c.lerp(p, step(t, PINCH - .12, PINCH + .75)); }
+      else if (t < 13.2) c.copy(p); else arriving(t, c);
+      pos.copy(c).add(delta);
+      look.copy(p).lerp(c, gone < .75 ? 1 : .35 * step(t, 13.2, 14.2));
       const pan = step(t, 5.35, 7.4) * (1 - step(t, 8.55, 9.7));
       look.x += (camera.aspect < 1 ? .28 : .11) * pan; look.y += .146 * pan - .055 * hit;
       const portrait = camera.aspect < 1;
       // The whole hoarding, lamps and all, in a window of any shape. Narrow ones stand further back.
       const wide = 27.9 / camera.aspect, tall = Math.max(16, wide), back = Math.max(17, wide / 1.5);
       const openFov = 2 * Math.atan(tall / (2 * back)) * 180 / Math.PI;
-      if (t < 4.7) {
+      if (push < 1) {
         pos.lerpVectors(target.set(21, 37.3, back - 48), pos, push);
         look.lerpVectors(target.set(21, 37.3, -48), look, push);
         const bias = (portrait ? 1.6 : .7) * Math.sin(push * Math.PI);
         pos.x -= bias; look.x -= bias;
       }
+      if (!calm && t > HIT) pos.addScaledVector(shudder(t - HIT), .035);
       pos.add(landing).lerp(f.pos, join); look.add(landing).lerp(f.look, join);
       look.y += .134 * step(t,17.78,18.5) * (1 - step(t,19.22,20.62));
       const lens = lerp(openFov, 39 + 19 * release, push);
@@ -349,11 +405,11 @@ export default async function opening(ctx, _, roof) {
       aim.copy(dot.position).add(delta.set(-1 + step(t, 3.8, 4.2) * 2, .38, .26)).lerp(pos, lift);
       target.copy(b.group.position).add(landing); target.y += 35 * stand;
       dot.look(join === 1 ? roof.dot.look || null : aim.lerp(target, stand));
-      strip.position.copy(p).add(delta.set(-1, .8, .8)); strip.visible = t < 14.5;
+      strip.position.copy(p).add(delta.set(-1, .8, .8)); strip.visible = t < 15.5; ember.position.copy(p).add(delta.set(1.1, .15, .7)); ember.visible = strip.visible && t > 5.2;
       rain.position.copy(p); rain.update(t); rain.u.uO.value = (portrait ? .106 : .15) * release * vanish;
       fill.intensity = (.23 + .7 * step(t, 6, 8)) * vanish;
       patrol.visible = t > 14.3 && t < 17.8;
-      patrol.position.set(-2.2 + 1.86 * step(t, 14.3, 15.43) + 2.54 * step(t, 16, 17.8), .047, -.23);
+      patrol.position.set(-2.2 + 1.86 * step(t, 14.3, 15.43) + 2.54 * step(t, 16, 17.8), .047, -.95);
       patrol.scale.setScalar(.74); patrol.rotation.y = .96;
       beam.position.copy(patrol.position); beam.scale.copy(patrol.scale); beam.rotation.copy(patrol.rotation); spot.light.intensity = patrol.visible ? 1.2 : 0;
       if (neck) neck.rotation.x = .53 * step(t,14.72,15.55)*(1-step(t,16,16.46));
@@ -363,8 +419,8 @@ export default async function opening(ctx, _, roof) {
       this.bloom = lerp(.03, roof.bloom ?? .28, release);
       if (t - last < 1) {
         if (!calm) page.at.forEach((a, i) => cue(i === 3 ? a + .5 : a, 'clunk', t)); cue(-.9, 'buzz', t);
-        cue(3.57, 'stretch', t); cue(4.7, 'plip', t); cue(5.8, 'rip', t); cue(10.34, 'whoosh', t);
-        cue(12.5, 'clink', t); cue(14.58, 'splash', t); cue(15.3, 'brush', t);
+        cue(3.57, 'stretch', t); cue(PINCH, 'plip', t); cue(5.8, 'rip', t); cue(10.34, 'whoosh', t);
+        cue(12.5, 'clink', t); cue(HIT, 'splash', t); cue(15.3, 'brush', t);
         if (last < 5.9 && t >= 5.9) audio.bed('rain');
         for (let i = 0; i < 5; i++) if (last < 17 + i * .61 && t >= 17 + i * .61) audio.note(i);
       }
@@ -372,7 +428,7 @@ export default async function opening(ctx, _, roof) {
       return frame;
     },
     dispose() {
-      camera.layers.mask = mask; leash.material.dispose(); cross.dispose();
+      camera.layers.mask = mask; loose.dispose(); cross.dispose();
       quiet.remove();
       if (skip) { skip.textContent = label; skip.removeEventListener('click', finish); }
       if (original) original.visible = true;
@@ -381,7 +437,7 @@ export default async function opening(ctx, _, roof) {
       car?.removeFromParent(); cleaner?.removeFromParent();
       b.dispose(); b.group.removeFromParent();
       root.traverse(o => o.geometry?.dispose());
-      rain.material.dispose(); strip.material.dispose();
+      rain.material.dispose(); strip.material.dispose(); ember.material.dispose();
     },
   };
 }

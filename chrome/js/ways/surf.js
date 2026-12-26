@@ -66,9 +66,9 @@ export default async function surf(ctx, A, B) {
   // ── the photographs the water mirrors ──
   await breathe(); const R = ctx.app.renderer; street.group.updateMatrixWorld(true); scene.updateMatrixWorld(true);
   const lay = o => o.layers.enable(5); street.group.traverse(o => { if (o.isLight) lay(o); });
-  const mirS = portrait(R, scene, { half: 3.6, z0: -16, z1: LONG + 9, high: 11, px: 4096, py: 512, hide: [cards, ring, ...wreck.map(w => w.o)] });
-  await breathe(); const mirA = portrait(R, A.scene, { half: 5.1, z0: -17, z1: 18, high: 9, px: 1024, py: 256, hide: [dot.mesh] });
-  await breathe(); const mirB = portrait(R, B.scene, { half: 7, z0: -9, z1: 9, high: 4.8, px: 512, py: 128, hide: [dot.mesh] });
+  const mirS = await portrait(ctx, scene, { half: 3.6, z0: -16, z1: LONG + 9, high: 11, px: 4096, py: 512, hide: [cards, ring, ...wreck.map(w => w.o)] });
+  await breathe(); const mirA = await portrait(ctx, A.scene, { half: 5.1, z0: -17, z1: 18, high: 9, px: 1024, py: 256, hide: [dot.mesh] });
+  await breathe(); const mirB = await portrait(ctx, B.scene, { half: 7, z0: -9, z1: 9, high: 4.8, px: 512, py: 128, hide: [dot.mesh] });
 
   // what lies under Dot in its own mirror: dark water with the shop lights drawn out along it (seen by the reflection only)
   const under = new T.Mesh(new T.PlaneGeometry(9, 70), new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { uAt: { value: 0 } }, vertexShader: 'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -103,7 +103,7 @@ export default async function surf(ctx, A, B) {
   const place = (parent) => { if (wave.group.parent !== parent) parent.add(wave.group); };
   const cues = [[.08, 'stretch'], [.36, 'punch'], [.42, 'splash'], [.9, 'whoosh'], [1.5, 'whoosh'], [2.0, 'splash'], [2.75, 'whoosh'], [3.62, 'splash'], [4.2, 'whoosh'], [TB - .06, 'punch'], [TB, 'splash'], [TB + .02, 'stretch'], [TB + .28, 'whoosh'], [TB + 1.0, 'splash'], [TB + 1.05, 'crowd']]; let last = -1;
   const run = {
-    seconds: END, flood: 0, exposure: A.exposure, bloom: A.bloom, sets: [scene],
+    seconds: END, flood: 0, exposure: A.exposure, bloom: A.bloom, sets: [scene, { scene: A.scene, bring: [wave.group, cards] }, { scene, bring: [wave.group, cards] }, { scene: B.scene, bring: [wave.group, line, cards] }],
     update(u, dt, clock) {
       const t = u * END; for (const [at, name] of cues) if (last < at && t >= at && ctx.app.frozen == null) audio.play(name);
       if (ctx.app.frozen == null) { const on = q => last < q && t >= q; if (on(.36)) dot.knock?.(tmp.set(0, .5, 1), .8); if (on(TB - .07)) { dot.knock?.(tmp.set(0, 0, -1), 1.3); dot.spill?.(5, tmp.set(0, 3, 1.5), .8); } if (on(TB + .27)) dot.knock?.(tmp.set(.3, .4, -1), .8); }

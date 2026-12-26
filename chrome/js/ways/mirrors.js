@@ -95,7 +95,7 @@ export default async function (ctx, A, B) {
   const cB = B.camera, eB = track([[CUT, turnUp(eyeS), V(0, -.10, -.17)], [TEAR, V(-.72, 1.25, 12.5)], [GATE + .1, V(-.65, .60, 14.6)], [S, cB.pos]]), lB = track([[CUT, turnUp(V(IN.x - .02, LAST - .02, IN.z))], [TEAR, V(-.45, .95, 7.0)], [GATE, V(-1.0, 1.75, 1.5)], [S, cB.look]]);
   const wide = track([[0, seen(ctx, A.camera)], [HOLD[0], f1], [2.6, f1 + 5], [3.9, f1 + 13], [CUT, f1], [S, seen(ctx, cB)]]);
 
-  const pos = V(), e = V(), l = V(), up = V(0, 1, 0), begin = app.t, vp = new T.Matrix4(); let taken = false;
+  const pos = V(), e = V(), l = V(), up = V(0, 1, 0), vp = new T.Matrix4(); let taken = false, begin = null;
   function picture() { // the last sight of the real glass, kept so that the ripple can wipe it away
     taken = true; at(HOLD[0], pos); eA(HOLD[0], e); lA(HOLD[0], l); aim(camera, e, l, up, f1); const was = r.getRenderTarget(), d = dot.mesh.visible; dot.mesh.visible = false; r.setRenderTarget(grab); r.clear(); r.render(A.scene, camera); r.setRenderTarget(was); dot.mesh.visible = d; skins[0].u.uOldM.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   }
@@ -104,7 +104,7 @@ export default async function (ctx, A, B) {
   return {
     seconds: S, flood: 0, blur: 0, sets: [stage, B.scene], exposure: A.exposure, bloom: A.bloom,
     update(u, dt) {
-      const t = u * S, now = begin + t; sound(t); base.uClock.value = now; this.exposure = lerp(A.exposure, B.exposure, ease(span(t, 3, 5.6))); this.bloom = lerp(A.bloom, B.bloom, ease(span(t, 3, 5.6)));
+      begin ??= app.t; const t = u * S, now = begin + t; sound(t); base.uClock.value = now; this.exposure = lerp(A.exposure, B.exposure, ease(span(t, 3, 5.6))); this.bloom = lerp(A.bloom, B.bloom, ease(span(t, 3, 5.6)));
       this.blur = calm ? 0 : .25 * ease(span(t, 2.8, 3.6)) * (1 - ease(span(t, 4, 4.4))); at(t, pos); dot.visible = true; dot.glow = .1; dot.ripple = .1; dot.flow = 1; dot.tail = 1;
       const s = t < CUT ? SIZE : SIZE * Q * lerp(1, 1.12, ease(span(t, TEAR, TEAR + .5))) * lerp(1, B.dot.size / (SIZE * Q * 1.12), ease(span(t, GATE - .1, GATE + .3))); dot.scale = s; dot.rotation.set(0, 0, 0); dot.floor = t < .36 ? 0 : -3;
       if (t < .5) dot.between(A.dot.shape, 'marble', ease(span(t, .02, .46))); else if (t < GATE - .1) dot.between('marble', 'marble', 1); else { dot.floor = B.dot.floor ?? 0; dot.between('marble', B.dot.shape, easeOut(span(t, GATE - .1, S - .1))); }

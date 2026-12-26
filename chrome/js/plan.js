@@ -6,7 +6,7 @@ export const PLAN = [
   { id: 'aftershock',  file: 'blocks',    way: 'latch',     title: 'The twelve blocks',   colour: '#ff8a2a', size: .24, shape: 'light' },
   { id: 'voicevector', file: 'tower',     way: 'splash',    title: 'The tower',           colour: '#2f7bff', size: .26, shape: 'aircraft' },
   { id: 'callit',      file: 'stadium',   way: 'volley',    title: 'The stadium',         colour: '#f4f8ff', size: .28, shape: 'runner' },
-  { id: 'clawback',    file: 'claw',      way: 'signs',     title: 'The claw',            colour: '#8fdcff', size: .32, shape: 'claw' },
+  { id: 'clawback',    file: 'claw',      way: 'tubes',     title: 'The claw',            colour: '#8fdcff', size: .32, shape: 'claw' },
   { id: 'eeg',         file: 'sleeper',   way: 'trolley',   title: 'The sleeper',         colour: '#4fe0b8', size: .45, shape: 'wave' },
   { id: 'frontline',   file: 'desk',      way: 'glider',    title: 'The night desk',      colour: '#ffd9a0', size: .50, shape: 'hand' },
   { id: 'iris',        file: 'barber',    way: 'mirrors',   title: 'The all-night barber', colour: '#ffb48a', size: .55, shape: 'bottles' },

@@ -163,13 +163,13 @@ export default async function (ctx, A, B) {
   }
 
   const X = new THREE.Quaternion(), turn0 = backA.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, A.dot.turn || 0, 0))), turn1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, B.dot.turn || 0, 0)), still = new THREE.Quaternion();
-  const pos = V(), e = V(), l = V(), up = V(), M = new THREE.Matrix4(), men = water.u.uMen.value, begin = app.t, sweep = begin * 1.68;
+  const pos = V(), e = V(), l = V(), up = V(), M = new THREE.Matrix4(), men = water.u.uMen.value, clock = { from: null };
   const sound = cues([[.3, () => audio.play('stretch')], [HIT, () => { audio.play('splash', { k: 1.3 }); audio.note(1, { long: true }); }], [FALL + .1, () => audio.play('whoosh')], [SPOT, () => { audio.play('plip'); audio.play('crowd'); }], [RAIL, () => { audio.play('clink'); audio.note(3); }]]);
 
   return {
     seconds: S, flood: 0, blur: 0, sets: [B.scene], exposure: A.exposure, bloom: A.bloom,
     update(u, dt) {
-      const t = u * S, now = begin + t, inside = t >= HIT, k = ease(span(t, 1.2, 3)); this.exposure = lerp(A.exposure, B.exposure, k); this.bloom = lerp(A.bloom, B.bloom, k); sound(t);
+      clock.from ??= app.t; const t = u * S, begin = clock.from, sweep = begin * 1.68, now = begin + t, inside = t >= HIT, k = ease(span(t, 1.2, 3)); this.exposure = lerp(A.exposure, B.exposure, k); this.bloom = lerp(A.bloom, B.bloom, k); sound(t);
       // It stands on the key, on the glass, on the grass and on the rail; everywhere else it is in the air, and the engine shapes it by its speed.
       const flying = t > .34 && t < HIT || t > FALL && t < SPOT || t > SPOT + .05 && t < RAIL; dot.floor = flying ? -3 : 0; dot.flow = t >= HIT && t < FALL + .3 ? .25 : 1; dot.tail = t >= HIT && t < FALL + .3 ? 0 : 1;
       this.blur = calm ? 0 : .32 * ease(span(t, FALL + .25, SPOT - .35)) * (1 - ease(span(t, SPOT - .2, SPOT + .1))); dot.ripple = .1; dot.glow = lerp(.12, .05, span(t, .5, 1)); dot.visible = true;

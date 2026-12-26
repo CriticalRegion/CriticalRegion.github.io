@@ -1,6 +1,8 @@
 import * as T from 'three';
-import { Bake, TRACK, beam, chrome, only, railShape, shot } from '../places/platform.js';
-import { ease, span, lerp, bump } from '../engine/maths.js';
+import { Bake, TRACK, beam, only, shot } from '../places/platform.js';
+import { ease, span, lerp, bump, clamp } from '../engine/maths.js';
+import { track, shudder } from '../engine/motion.js';
+import { Span } from './lib/rail-span.js';
 
 export const V = (x, y, z) => new T.Vector3(x, y, z);
 export const ramp = (u, a, b) => ease(span(u, a, b));
@@ -9,7 +11,7 @@ const { x, y, broke, far } = TRACK;
 // Borrow the actual room cameras at the splices, including phone lens and pointer sway.
 export function take(ctx, A, B, seconds, cues) {
   const { dot, app, audio } = ctx, from = shot(ctx, A), to = shot(ctx, B);
-  const startTime=app.t;
+  let startTime=null;                                        // the journey may be built long before it is played
   const view = { pos: V(), look: V() }, result = {};
   let last = 0;
   return {
@@ -30,6 +32,7 @@ export function take(ctx, A, B, seconds, cues) {
       return result;
     },
     room(v, u, dt) {
+      startTime??=app.t-(app.frozen==null?u*seconds:0);
       v.update?.(startTime+u*seconds, app.frozen == null ? dt : 0);
     },
     settle(v) {
@@ -101,7 +104,7 @@ function express(kit) {
     if(i%3===0)b.rod(ember,[s*a,.02+a*.17,-33-a],[s*(a+.19),.03+a*.23,-33.4-a],.006,{seg:3,tint:.75});
   }
   const tailLight=new T.PointLight('#ff802e',2.3,2.5);
-  tailLight.position.set(-.48,.024,-33.1);train.add(tailLight);
+  train.ember=tailLight;                                                     // the caller hangs it up: lamps must not come and go with the train
   for (const s of [-1,1]) {
     b.rod(iron,[s*.1,1.64,.29],[s*.95,2.05,.24],.019);
     b.rod(iron,[s*.83,1.65,.3],[s*1.1,2.51,.18],.024);
@@ -145,133 +148,172 @@ function terminus(kit,rig) {
   b.into(rig,{cast:false});
 }
 
+// The lift shaft under the far platform: a lit iron tube. The same piece hangs in both scenes, so falling from one into the other has no seam.
+function well(kit,length) {
+  const g=new T.Group(), b=new Bake({ground:null,seed:33}), R=3.2;
+  const wall=kit.mat('metal',{color:'#c9c0ae',rust:.16,soot:.05,side:T.DoubleSide}), iron=kit.mat('metal',{color:'#6a5f50',rust:.66});
+  const lamp=kit.glow('#ffc98a',5), cool=kit.glow('#a8e6ff',4);
+  for(let i=0;i<14;i++){
+    const a=(i+.5)/14*Math.PI*2;
+    b.box(wall,1.17,length,.05,Math.sin(a)*R,-length/2,Math.cos(a)*R,{rot:[0,a,0],r:0,tint:.8+b.r()*.4});
+    b.box(iron,.09,length,.1,Math.sin(a+.224)*R*.985,-length/2,Math.cos(a+.224)*R*.985,{rot:[0,a+.224,0],r:0});
+  }
+  for(let i=0;i*2.1<length;i++) b.add(iron,new T.TorusGeometry(R*.975,i?.055:.15,8,56),[0,-i*2.1,0],[Math.PI/2,0,0]);
+  // Lamps run the whole way down, so the light slides over the metal and never blinks.
+  for(const [a,m] of [[2.5,lamp],[3.9,cool],[.35,lamp],[5.4,cool]]) b.box(m,.10,length,.05,Math.sin(a)*R*.95,-length/2,Math.cos(a)*R*.95,{rot:[0,a,0],r:0});
+  b.into(g,{cast:false,receive:false});
+  return g;
+}
+
+/* One idea: the line is broken, so Dot becomes the missing piece of it.
+   It runs for the edge, throws itself over drawing its own metal out behind, takes hold of the far side, carries the express, and lets go. */
 export default async function rail(ctx,A,B) {
-  const { kit,dot } = ctx, seconds = 6;
-  const film = take(ctx,A,B,seconds,[[.07,'whoosh'],[.23,'stretch'],[.43,'clink'],[.54,'ring'],[.63,'whoosh'],[.73,'rip'],[.95,'clink']]);
-  const rig = new T.Group(), train = express(kit);
-  const steel = chrome(ctx, {
-    head:'uniform float len,wave;',
-    uniforms:{len:{value:1},wave:{value:0}},
-    move:`float s=p.z; p.z=-s*len; n.z=-n.z;
-      float a=sin(s*3.14159)*wave; p.y+=a*(.42+.22*sin(s*12.));
-      p.x+=a*.18*sin(s*9.);`,
-    side:T.DoubleSide,
-    bump:`n=normalize(n+vec3(.041*sin(vO.z*2.4+vO.x*43.),0.,.035*sin(vO.z*5.3+vO.x*11.)));`,
-    paint:`float hot=pow(.5+.5*cos(vO.z*1.6),8.);
-      c=c*.85+vec3(.03,.12,.21)+vec3(.53,.87,1.14)*pow(1.-abs(dot(n,d)),4.);
-      c+=vec3(1.,.36,.046)*(1.+hot*4.)*(smoothstep(.13,.146,vO.y)-smoothstep(.149,.16,vO.y));
-      c=c/(1.+.15*c);`
-  });
-  const bridge = only(new T.Mesh(new T.ExtrudeGeometry(railShape(),{depth:1,steps:144,bevelEnabled:false}),steel));
-  bridge.frustumCulled = false;
+  const { kit,dot,calm,app,audio } = ctx, seconds = 6.8;
+  const EDGE=.205, GRIP=.425, HIT=.535, OFF=.655, SLIP=.685, SLAM=.745, DROP=.77, CUT=.825, LAND=.885;
+  const film = take(ctx,A,B,seconds,[[.05,'whoosh'],[EDGE,'stretch'],[GRIP,'clink'],[HIT-.03,'ring'],[SLIP,'rip'],[SLAM,'splash'],[DROP,'whoosh'],[LAND,'splash']]);
+  const rig = new T.Group(), train = express(kit), span1 = new Span(ctx);
+  rig.visible=false;
   terminus(kit,rig);
-  rig.add(train,bridge,kit.card(4,70,'#fff2c6',4,[x-4,5,-78],[x,y,-78]));
-  const key = new T.DirectionalLight('#ffa466',2); key.position.set(-4,5,5);rig.add(key);
-  const rain = kit.rain(1600,[20,14,34],{length:.56,opacity:.33});rig.add(only(rain));
-  const halo = new T.PointLight('#fad69b',24,9);train.add(halo);halo.position.set(0,1.55,1.4);
+  const top=y+.192, mid=top-.30, grab=V(x,mid,far+.62);                        // the underside of a wheel, the middle of the metal, where the hand is
+  const key = new T.DirectionalLight('#ffa466',2); key.position.set(-4,5,5);
+  const lamp = new T.PointLight('#ffd9a8',0,11), halo = new T.PointLight('#fad69b',24,9);
+  const rain = kit.rain(1300,[20,14,34],{length:.5,opacity:.26});
+  // The lamps are there from the first frame to the last, dark when not wanted: a changing number of lamps freezes the picture.
+  const lights=new T.Group(), ember=train.ember; lights.add(key,lamp,halo,ember); A.scene.add(lights);
+  const tube=well(kit,60), tubeB=well(kit,14); tubeB.visible=false;
+  // Big soft windows that only Dot sees, so that it always has something bright to mirror and something dark next to it.
+  const cards=new T.Group();
+  cards.add(kit.card(1.5,3.4,'#fff1dc',3.4,[-3.1,1.9,1.7],[0,0,0]),kit.card(.34,4.4,'#ffb566',5,[2.5,.9,1.9],[0,0,0]),
+    kit.card(4.6,.5,'#d6f1ff',3.2,[0,3.1,-1.2],[0,0,0]),kit.card(.5,2.8,'#ffd2a0',3,[-2.4,-.7,-2.5],[0,0,0]),kit.card(3,.3,'#9fe0ff',2,[.4,-2.7,1.2],[0,0,0]));
+  rig.add(train,span1.mesh,rain,tube,cards); only(rain);
   A.scene.add(rig);
-  const p=V(),l=V(),leap=V(x,y,broke), landing=V(-.6,.6,5.8);
-  // Running for the gap, then thrown across it: a head with everything else streaming out behind.
-  const dash={melt:.15,limbs:[[0,.27,-.34,.23,.02,.21,.16,.15],[.02,.21,.16,.14,-.04,.13,1.02,.035],[.12,.22,-.12,.10,.30,.07,.70,.018],[-.13,.20,-.06,.10,-.34,.06,.86,.016],[0,.36,-.30,.11,.05,.47,.42,.014],[-.04,.12,1.16,.030,-.05,.11,1.24,.022]]};
-  const spear={melt:.12,limbs:[[0,.22,-1.15,.030,0,.24,-.35,.15],[0,.24,-.35,.15,0,.22,.5,.13],[0,.22,.5,.13,0,.17,1.5,.03],[.10,.24,-.05,.06,.17,.15,1.05,.012],[-.10,.22,.05,.06,-.18,.13,1.22,.012],[0,.17,1.62,.02,0,.17,1.70,.014]]};
-  const tendril={melt:.1,limbs:[[0,.34,0,.34,0,.21,0,.11]]};
-  const falling={melt:.18,limbs:[[0,.39,0,.38,0,1.28,-.08,.059],[0,1.52,-.1,.08,0,1.6,-.1,.035]]};
-  const hatch=new Bake(), lining=kit.mat('metal',{color:'#585549',rust:.66}), bulb=kit.glow('#ff4d15',6);
-  for(let j=0;j<8;j++){
-    const h=-2.54-j*1.7;
-    hatch.add(lining,new T.TorusGeometry(2.86,.16,8,38),[x,h,broke-.24],[Math.PI/2,0,0]);
-    for(const s of [-1,1]){
-      hatch.box(lining,.23,1.74,.29,x+s*2.68,h-.79,broke);
-      hatch.box(bulb,.26,.28,.28,x+s*2.58,h,broke);
-    }
+  tube.position.set(x-.1,-4.6,far+2.1);
+  const extra=new T.Group(), chase=new T.PointLight('#ffe0b8',0,10);        // left visible: its lamp must be counted when the room is made ready
+  const cardsB=cards.clone(); extra.add(tubeB,chase,cardsB); B.scene.add(extra);
+
+  // shapes. Lengths are in metres here, and are put into Dot's own size when they are used.
+  const S=1.16, own=list=>list.map(l=>l.map((v,i)=>i%4===1?v/S+.5:v/S));
+  const nose={melt:.16,limbs:[[0,.5,-.10,.44,0,.5,.12,.46],[0,.48,.35,.36,0,.46,.75,.30]]};
+  // Not fingers: the metal pours over the end of the beam like a fat sleeve and runs on along it in three tongues.
+  const hand={melt:.24,limbs:own([[0,.0,-.12,.62,0,.0,.15,.52],[0,-.02,.3,.42,0,-.04,.9,.36],
+    [-.20,.16,-.3,.40,-.22,.18,-.95,.26],[-.22,.18,-.95,.26,-.20,.15,-1.75,.15],[.20,.16,-.3,.40,.24,.20,-1.0,.25],[.24,.20,-1.0,.25,.22,.17,-1.55,.14],
+    [-.34,-.10,-.3,.36,-.44,-.10,-1.1,.24],[-.44,-.10,-1.1,.24,-.45,-.14,-2.25,.13],[.34,-.10,-.3,.34,.44,-.10,-1.1,.22],[.44,-.10,-1.1,.22,.45,-.12,-1.9,.12],
+    [-.45,-.14,-2.32,.16,-.45,-.15,-2.36,.15]])};
+  const hang={melt:.17,limbs:[[0,.5,0,.46,0,.42,0,.49],[0,.8,-.05,.26,-.02,1.1,-.28,.13],[-.02,1.1,-.28,.13,-.04,1.2,-.72,.10],[-.04,1.2,-.72,.10,-.1,1.16,-1.0,.05]]};
+  const ball={melt:.12,limbs:[[0,.5,0,.5,0,.5,0,.5],[0,.5,0,.4,0,.6,0,.4]]};
+
+  // where the head is along the line, in metres of z
+  const run=track([[.10,-1.2,-60],[EDGE-.012,broke+2.6,-250],[EDGE+.02,broke-3.4,-230],[.31,-76,-420],[GRIP-.006,grab.z,-240]],{free:true});
+  const home=A.dot.at, head=V(), p=V(), l=V(), q=V(), off=V(), c=V(), v=V(), load=[], out=V(.218,0,.976);
+  const swim=(s,L,u)=>{                                                        // the wander of the metal while it is still reaching
+    const w=s/Math.max(L,1), loose=Math.min(1,L/9)*(1-ramp(u,GRIP-.03,GRIP+.012)), t=u*seconds;
+    q.set(Math.sin(s*.42-t*9)*.46*loose*Math.pow(w,.7), Math.sin(s*.31-t*7+1)*.34*loose*Math.pow(w,.7)-Math.sin(Math.PI*w)*1.5*loose*Math.min(1,L/40), 0); return q;
+  };
+  const shake=t=>t<=0?0:Math.exp(-3.1*t)*Math.sin(t*31);                       // the note it is left ringing with
+  const fall=u=>{ const d=Math.max(0,u-DROP), e=.026; return d<e?.5*264/e*d*d:264*(d-e*.5); };
+  const BESIDE=V(-1.5,1.75,2.45), target=B.dot.at, SB=B.dot.size??B.plan.size, drop=fall(LAND);
+  let last=0, begun=false;
+  const once=(u,at)=>app.frozen==null&&last<at&&u>=at;
+
+  function metal(u,z) {                                                        // draw the span from the broken end to the hand
+    const t=u*seconds, tg=(u-GRIP)*seconds, to=(u-OFF)*seconds, held=ramp(u,GRIP-.02,GRIP+.05), back=Math.pow(span(u,SLIP,SLAM),2.1), z0=lerp(broke+1.1,z-.2,back), slack=ramp(u,SLIP,SLIP+.018), front=train.position.z;
+    load.length=0; for(let j=0;j<3;j++) for(const b of [-4,4]) load.push(front-5.8-j*11.8+b);
+    const on=u>HIT-.02&&u<OFF+.02;
+    span1.material.uniforms.uT.value=t; span1.material.uniforms.uLive.value=calm?.4:lerp(1,.55,held)+.9*slack;
+    span1.draw(z0,z,(s,k,o)=>{
+      const zz=z0+(z-z0)*k, L=Math.abs(z-z0), w=swim(s,L,u), e=Math.min(1,(L-s)/2.2);
+      let X=w.x, Y=w.y, r=lerp(.36,.40,held);
+      r*=1+(.20*(1-held)+.05)*Math.sin(s*1.35-t*15)*Math.min(1,s/2)*(1-.8*k*held);                                     // swallowing its way forward
+      r+=.14*(1-held)*Math.exp(-(L-s)*1.5);                                                                               // it swells into the head without a step
+      r+=.10*Math.exp(-s*1.1);                                                                                             // the fat collar where it holds the broken end
+      const arch=Math.sin(Math.PI*k);
+      if(tg>0){ const f=s-L+tg*70; Y+=.30*Math.exp(-tg*2.2)*Math.exp(-f*f*.03)*Math.sin(f*.8); Y+=.55*arch*Math.exp(-3*tg)*Math.cos(tg*17); }   // pulled tight: a kick runs back down it
+      if(on){ for(const b of load){ const d=zz-b; if(Math.abs(d)<5){ Y-=.12*Math.exp(-d*d*.9)-.05*Math.exp(-1.6*(Math.abs(d)-1.9)**2); r+=.035*Math.exp(-2*(Math.abs(d)-1.6)**2); } } const m=clamp((zz-(front-18))/40,-1,1); Y-=.15*arch*(1-m*m); }
+      if(to>0){ const n=shake(to); Y+=(.32*Math.sin(3*Math.PI*k)+.30*Math.sin(7*Math.PI*k)+.16*Math.sin(23*Math.PI*k))*n*(calm?.4:1); r*=1+.10*n*Math.sin(s*2.6); }
+      if(slack>0){ const wild=slack*Math.min(1,(L-s)/3); X+=.75*wild*Math.sin(s*.75+t*26); Y+=wild*(.5*Math.sin(s*.62+t*23)-.5); r=lerp(r,.30+.22*Math.min(1,(L-s)/6)*Math.exp(-(L-s)*.05)+.12*Math.sin(s*1.9+t*20),slack); r*=Math.min(1,s/1.2+.12); }
+      o.x=x+X*e+(head.x-x)*(1-e); o.y=mid+Y*e+(head.y-mid)*(1-e); o.r=r; o.flat=held*(1-slack)*.8;
+    },lerp(1.5,2.3,Math.min(1,Math.abs(z-z0)/30)));
   }
-  hatch.into(rig,{cast:false});
-  const glints=new T.Group();
-  glints.add(kit.card(.81,4,'#b3ebff',6,[-1.21,1,1.28]),
-    kit.card(3,.36,'#e5f3ff',5,[.1,2,1.38]),
-    kit.card(.28,3,'#b7fbff',4,[1.45,.9,.36]));
-  B.scene.add(glints);
-  // Carry a pair of cage guides through the cut, registered to the falling drop.
-  const cage=new T.Group(), guides=new Bake();
-  for(const s of [-1,1]){
-    for(const z of [-1.15,.75]){
-      guides.box(lining,.13,68,.16,1.45*s,-23,z);
-      for(let i=0;i<20;i++){
-        const y=7-i*3.2;
-        guides.box(lining,.29,.43,.22,1.45*s,y,z);
-        guides.box(bulb,.08,.26,.035,1.45*s,y,z+.12);
-      }
-    }
-  }
-  guides.into(cage,{cast:false});
-  const chase=new T.PointLight('#8fbfea',34,10);glints.add(chase);chase.position.set(-.52,.38,1.2);
-  glints.add(kit.card(6,1,'#78caff',3,[.3,-1.4,1],[0,.3,0]));
-  return { seconds, flood:0, sets:[A.scene],
+
+  return { seconds, flood:0, blur:0, sets:[A.scene,B.scene], exposure:A.exposure, bloom:A.bloom,
     update(u,dt) {
-      const a=ramp(u,0,.155), run=ramp(u,.115,.245), grow=ramp(u,.22,.445);
-      const ride=ramp(u,.394,.707), snap=ramp(u,.70,.789);
-      this.bloom=lerp(.30,B.bloom??.28,ramp(u,.78,.88));
-      const world=u<.8?A.scene:B.scene;
-      if(cage.parent!==world)world.add(cage);
-      cage.visible=u>.775&&u<.912;
-      cage.position.set(u<.8?x:landing.x,u<.8?y-8:landing.y+51,u<.8?broke:landing.z);
-      this.exposure=lerp(A.exposure??1.7,B.exposure??1.7,ramp(u,.78,.88));
-      rig.visible=u>.085 && u<.8; key.intensity=2*run; halo.intensity=24*run;
-      if (u<.8) {
+      if(!begun){begun=true;ctx.camera.layers.enable(2);}
+      const world=u<CUT?A.scene:B.scene, t=u*seconds;
+      this.bloom=lerp(A.bloom??.30,B.bloom??.28,ramp(u,.80,.90)); this.exposure=lerp(A.exposure??1.7,B.exposure??1.7,ramp(u,.80,.90));
+      this.blur=calm?0:.34*ramp(u,.12,.17)*(1-ramp(u,GRIP-.05,GRIP))+.40*ramp(u,DROP+.01,DROP+.03)*(1-ramp(u,LAND-.03,LAND+.01));
+      rig.visible=u>.075&&u<CUT; extra.visible=true;
+      key.intensity=2*ramp(u,.08,.16); halo.intensity=ember.intensity=lamp.intensity=0;
+      if(u===0){ film.room(A,u,dt); film.settle(A); dot.flow=dot.tail=1; last=0; return film.frame(u,A.scene,home,home,50,1); }
+
+      if (world===A.scene) {
         film.room(A,u,dt);
-        const end=lerp(broke,far,grow*(1-snap)), start=lerp(-1,broke,run);
-        bridge.visible=u>.22 && u<.788;
-        bridge.position.set(x,y,broke);
-        steel.uniforms.len.value=Math.max(.001,broke-end);
-        steel.uniforms.wave.value=bump(grow)*1.2-bump(snap)*3;
-        train.position.set(x,y+.192,far-43+span(u,.342,.77)*144);
-        const slip=ramp(u,.53,.63), z=lerp(broke+7,far+6,ride);
-        dot.position.lerpVectors(A.dot.at,leap,a);
-        dot.position.z=lerp(A.dot.at.z,start,a)+(end-broke);
-        dot.position.y+=1.3*bump(a)-8*ramp(u,.77,.80);
-        dot.rotation.set(0,lerp(A.dot.turn,0,a),0); dot.floor=0;
-        dot.scale=lerp(A.dot.size,lerp(1.05,.57,grow),a)-.42*grow*(1-snap)+.53*bump(grow)+.31*bump(snap);
-        dot.glow=.12+bump(grow)*2+.67*bump(snap);
-        if (snap>0&&snap<1) {
-          tendril.limbs[0][6]=3.8*bump(snap);
-          dot.between(spear,tendril,ramp(u,.70,.722));
-        } else if (u===0) film.settle(A);
-        else if (u<.22) dot.between(A.dot.shape,dash,a); else dot.between(dash,spear,grow);
-        dot.ripple=.15+.32*bump(a);
-        if (u<.245) {
-          p.set(x-1.65*run,1.22+run*1.42-.95*bump(span(u,.07,.245)),start+4.8-1.55*bump(span(u,.07,.245)));
-          l.set(x,.1,start-3);
+        train.position.set(x,top,far+9+292*(u-HIT)); train.visible=u>HIT-.16; halo.intensity=24*ramp(u,HIT-.12,HIT-.03); ember.intensity=u>HIT-.16?2.3:0;
+        halo.position.set(x,top+1.55,train.position.z+1.4); ember.position.set(x-.48,top+.024,train.position.z-33.1);
+        tube.visible=u>.60;
+        const gather=ramp(u,.004,.075), hop=span(u,.066,.118), off0=u<.118;
+        dot.rotation.set(0,0,0); dot.ripple=.15+.3*bump(span(u,0,.2)); dot.look(null); dot.glow=.12*(1-ramp(u,0,.1));
+        if(off0) {                                                             // it lets go of the machine, pulls itself together, and springs down on to the line
+          dot.scale=lerp(A.dot.size,1.3,ramp(u,.01,.09)); dot.floor=hop>.02?-3:0;
+          p.copy(home).lerp(V(-1.5,.0,1.2),ramp(u,.012,.085)); c.set(x,mid+.10-.5*1.3,-5.5);
+          head.set(lerp(p.x,x,hop),lerp(p.y,c.y,hop)+4*1.05*hop*(1-hop),lerp(p.z,run(.118),hop*hop*(1.6-.6*hop)));
+          dot.position.copy(head); dot.between(A.dot.shape,ball,gather); dot.tail=1; dot.flow=1; span1.mesh.visible=false;
+          head.y+=.5*dot.scale;
         } else {
-          const arc=bump(span(u,.245,.485)), recoil=ramp(u,.697,.798);
-          const side=slip;
-          p.set(x-1.65*(1-grow)-11*arc-3.65*side,lerp(2.64,.42,grow)+5.3*arc+1.77*side,z-13*arc);
-          l.set(x,lerp(.1,-.33,grow)+1.05*side,z-10-15*arc);
-          const duck=bump(span(u,.559,.647));
-          p.y-=2.03*duck; p.x-=.28*duck; l.y-=.87*duck;
-          const follow=ramp(u,.641,.708);
-          p.x=lerp(p.x,x-2.25-3*bump(snap),follow);
-          p.y=lerp(p.y,1.2+1.9*bump(snap)-3*recoil,follow);
-          p.z=lerp(p.z,end+3.67,follow);
-          l.lerp(dot.position,follow); l.y-=recoil*.4;
+          let z=u<GRIP-.006?run(u):grab.z; const L=Math.max(0,broke-z), hold=ramp(u,GRIP-.022,GRIP+.022), w=swim(L,L,u);
+          head.set(x+w.x,mid+w.y+.10*(1-ramp(u,EDGE,EDGE+.04)),z);
+          // the brace, the train's weight, the note afterwards
+          if(u>GRIP){ const tg=(u-GRIP)*seconds, to=(u-OFF)*seconds; head.z+=.55*Math.exp(-5*tg)*Math.sin(tg*19); if(u>HIT)head.y-=.13*ramp(u,HIT,HIT+.02)*(1-ramp(u,OFF,OFF+.03)); head.y+=.10*shake(to); }
+          const swell=ramp(u,SLIP+.02,SLAM+.004), slip=ramp(u,SLAM+.008,DROP+.012);
+          if(swell){ head.y-=.42*swell+.55*slip; head.z+=.25*swell; }
+          head.y-=fall(u);
+          dot.scale=lerp(1.3,S,ramp(u,EDGE,.27))+.20*bump(span(u,EDGE-.03,EDGE+.045))+.62*swell;
+          dot.floor=-3; dot.tail=u<EDGE?.8:u<DROP+.004?0:.5; dot.flow=u<EDGE?1:u<SLAM?.55:u<DROP+.01?1:.5;
+          if(u<EDGE+.03) dot.between(ball,nose,ramp(u,EDGE-.02,EDGE+.03));
+          else if(u<SLIP) dot.between(nose,hand,hold);
+          else if(u<DROP) dot.between(hand,hang,ramp(u,SLIP+.012,SLAM+.006));
+          else dot.between(hang,ball,ramp(u,DROP-.002,DROP+.022));
+          dot.position.copy(head); dot.position.y-=.5*dot.scale;
+          span1.mesh.visible=u>EDGE&&u<SLAM; if(span1.mesh.visible)metal(u,head.z);
+          if(once(u,GRIP)){ dot.knock(v.set(0,0,-1),1.1); dot.spill(2,v.set(.4,2.2,1.6),.4); }
+          if(once(u,HIT+.004))dot.knock(v.set(0,-1,.3),.8);
+          if(once(u,SLAM)){ dot.knock(v.set(0,-.2,-1),1.5); dot.spill(3,v.set(-.6,1.6,-1.2),.5); }
         }
-        rain.position.set(p.x,-6,p.z-6); rain.update(u*seconds);
-        const fall=ramp(u,.774,.8);
-        if(fall>0)dot.between(tendril,falling,fall);
-        p.lerp(V(x-.4,dot.position.y+2.26,broke+2.9),fall);
-        l.lerp(dot.position,fall);l.y+=.18*fall;
-        return film.frame(u,A.scene,p,l,54+15*ride,1-a);
+        cards.position.copy(head); lamp.position.set(head.x-1.4,head.y+1.6-2.2*ramp(u,DROP,CUT-.02),head.z+1.5);
+        lamp.intensity=9*ramp(u,.12,.2)+34*ramp(u,DROP,CUT-.02); lamp.color.set('#ffd9a8');
+
+        // The lens: just behind its shoulder all the way over, then down by the hand while the train goes across.
+        const near=ramp(u,GRIP-.05,GRIP+.05), away=ramp(u,SLIP-.01,SLAM), dive=ramp(u,DROP-.012,DROP+.032);
+        const phone=innerHeight>innerWidth?1.25:1, low=ramp(u,HIT-.10,HIT-.01);
+        off.set(-2.05-.35*Math.sin(t*1.7),.95-.25*ramp(u,.24,.34),3.3+.5*ramp(u,.2,.3)).multiplyScalar(phone*lerp(.78,1,ramp(u,EDGE-.03,EDGE+.05)));
+        p.set(lerp(head.x,x,.6),lerp(head.y,mid,.6),head.z).add(off); l.set(lerp(head.x,x,.5)+.45,mid+.12,head.z-2.4);
+        c.set(x-2.55-.35*low,mid+.62-.52*low,grab.z+3.55-.35*low); if(phone>1)c.z+=.8; p.lerp(c,near); c.set(x+.42,mid+.14+.34*low*(1-ramp(u,OFF,SLIP)),grab.z-.75); l.lerp(c,near);
+        if(away){ c.set(x-2.5,mid+.30,grab.z+4.6); p.lerp(c,away); c.copy(head); c.y+=.1; l.lerp(c,away); }
+        if(dive){ c.copy(head).add(BESIDE).addScaledVector(off.set(-1.0,-.9,1.4),1-ramp(u,DROP,DROP+.045)); p.lerp(c,dive); c.copy(head); c.y+=.12; l.lerp(c,dive); }
+        if(!calm){ p.addScaledVector(shudder((u-GRIP)*seconds,q),.07); const rumble=ramp(u,HIT-.02,HIT+.01)*(1-ramp(u,OFF-.01,OFF+.02)); p.y+=.012*rumble*Math.sin(t*71); p.x+=.008*rumble*Math.sin(t*57+1); p.addScaledVector(shudder((u-SLAM)*seconds,q),.06); }
+        rain.position.set(p.x,p.y-6,p.z-6); rain.update(t); rain.visible=u<DROP+.02;
+        last=u;
+        const start=1-ramp(u,.03,.15);
+        return film.frame(u,A.scene,p,l,lerp(56,50,near)+8*dive,start,0,lerp(76,70,near)+6*dive);
       }
-      const down=1-ramp(u,.80,.92), jump=ramp(u,.887,.975), end=ramp(u,.87,1);
+
+      // the same shaft, the same fall, with the sealed room at the bottom of it
       film.room(B,u,dt);
-      dot.position.lerpVectors(landing,B.dot.at,jump);dot.position.y+=down*51+1.8*bump(jump);
-      dot.scale=lerp(.58,B.dot.size,jump);dot.rotation.set(0,B.dot.turn*jump,0);
-      dot.between(falling,B.dot.shape,jump);dot.ripple=lerp(.48,.15,jump);dot.u.uRough.value=.055*jump;
-      dot.glow=lerp(.12,.055,jump);
-      glints.position.copy(dot.position);glints.visible=jump<.92;
-      p.set(-1,2.86+51*down,8.7);l.set(-.6,down*51+.78,5.8);
-      if (u===1){film.settle(B);dot.glow=.055;}
-      return film.frame(u,B.scene,p,l,65,0,end);
+      const down=drop-fall(Math.min(u,LAND)), set=span(u,LAND,.985), slope=.36*Math.min(down,7.5)*(1-.25*Math.min(1,down/7.5));
+      dot.rotation.set(0,B.dot.turn*ramp(set,.0,.8),0); dot.scale=lerp(S+.62,SB,ramp(set,0,.7)); dot.look(null);
+      head.copy(target).addScaledVector(out,slope); head.y+=down+.5*dot.scale;
+      dot.position.copy(head); dot.position.y-=.5*dot.scale;
+      if(u<LAND){ dot.floor=-3; dot.between(hang,ball,1); dot.tail=.5; dot.flow=.5; }
+      else { dot.floor=B.dot.floor??0; dot.tail=set>.3?1:0; dot.flow=1; dot.between(ball,B.dot.shape,ramp(set,.08,1)); }
+      if(once(u,LAND)){ dot.knock(v.set(0,-1,-.25),1.3); dot.spill(3,v.set(0,2.4,.9),.5); }
+      dot.ripple=lerp(.45,.15,set); dot.glow=lerp(0,.055,set); dot.u.uRough.value=0;
+      tubeB.position.set(target.x+out.x*2.1,20.2,target.z+out.z*2.1); tubeB.visible=down>4;
+      cardsB.position.copy(head); cardsB.visible=set<.9; cardsB.scale.setScalar(1); chase.position.set(head.x-1.4,head.y-.6,head.z+1.5); chase.intensity=43*(1-ramp(u,LAND-.02,LAND+.05))+9*bump(span(u,LAND-.02,.98))*.6;
+      const join=ramp(u,CUT+.008,.945);
+      p.copy(head).add(BESIDE); l.copy(head); l.y+=.12;
+      last=u;
+      if (u===1){ film.settle(B); dot.glow=.055; dot.flow=dot.tail=1; }
+      return film.frame(u,B.scene,p,l,58,0,join,76);
     },
-    dispose(){ release(rig);release(glints);release(cage); }
+    dispose(){ if(begun)dot.flow=dot.tail=1; span1.dispose(); lights.removeFromParent(); release(rig); release(extra); }
   };
 }

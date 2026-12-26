@@ -8,7 +8,7 @@ export const ramp = (u, a, b) => ease(span(u, a, b));
 
 /** The two real rooms at the ends, with their own cameras, phone lenses and sway. */
 export function reel(ctx, A, B, seconds, cues) {
-  const { dot, app, audio } = ctx, from = shot(ctx, A), to = shot(ctx, B), began = app.t, view = { pos: V(), look: V(), fov: 40, phoneFov: 60 }, out = {}; let last = 0;
+  const { dot, app, audio } = ctx, from = shot(ctx, A), to = shot(ctx, B), view = { pos: V(), look: V(), fov: 40, phoneFov: 60 }, out = {}; let last = 0, began = null;                       // the film may be built long before it is played
   return {
     from, to,
     /** a: 1 is the first room's own camera, 0 is ours. b: the same for the last room. */
@@ -18,7 +18,7 @@ export function reel(ctx, A, B, seconds, cues) {
       for (const c of cues) if (last < c[0] && u >= c[0] && app.frozen == null) audio.play(c[1], c[2]);
       last = u; out.scene = scene; return out;
     },
-    room(v, u, dt) { v.update?.(began + u * seconds, app.frozen == null ? dt : 0); },
+    room(v, u, dt) { began ??= app.t - u * seconds; v.update?.(began + u * seconds, app.frozen == null ? dt : 0); },
     settle(v) {
       const d = v.dot; dot.visible = !d.hidden; dot.position.copy(d.at); dot.scale = d.size ?? v.plan.size; dot.rotation.set(0, d.turn || 0, 0); dot.floor = d.floor ?? 0; dot.glow = .12; dot.ripple = .15; dot.look(d.look || null); dot.between(d.shape || 'drop', d.shape || 'drop', 1);
     }

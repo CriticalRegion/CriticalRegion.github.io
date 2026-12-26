@@ -108,7 +108,7 @@ export default async function barber(ctx,plan) {
   await breathe(); slip.position.set(.696,-.348,.016); slip.rotation.z=.14; mirror.add(slip);
   await breathe(); b.add(slab(.087,.033,.006),M.tape,.726,1.56,.161,0,0,-.21);
   await breathe(); b.add(slab(5.6,4,.12),kit.mat('plaster',{grime:.83,damp:.85}),1.78,2,-.106);
-  await breathe(); for (let y=0;y<15;y++) for(let i=0;i<23;i++) {
+  await breathe(); for (let y=0;y<15;y++) for(let i=0;i<23;i++) { if(!i) await breathe();
     const z=r()*.007;
     b.add(rbox(.235,.233,.028,.006),M.tile,-.98+i*.24,.12+y*.24,z,0,0,r()*.008,1,
       y===5?'#d7a05c':y<5?'#184248':r()<.06?'#837757':'#81765c');

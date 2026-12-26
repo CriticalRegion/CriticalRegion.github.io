@@ -1,0 +1,2 @@
+// When each journey changes scene, from 0 to 1. Made by tools/cuts.sh, which films them all; run it again after changing one.
+export const CUTS = { race: [0.718], latch: [0.223, 0.599], splash: [0.241], volley: [0.877], tubes: [0.138, 0.84], trolley: [0.104, 0.752], glider: [0.162, 0.698], mirrors: [0.141, 0.669], surf: [0.23, 0.722], punch: [0.357, 0.655], rail: [0.826], magnet: [0.262, 0.781], silk: [0.221, 0.86], toss: [0.351], drain: [0.234, 0.664], rise: [0.163, 0.752] };

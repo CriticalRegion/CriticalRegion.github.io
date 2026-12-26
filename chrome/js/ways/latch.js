@@ -108,7 +108,7 @@ export default async function latch(ctx, A, B) {
   const scenes = { A: A.scene, city: night, B: B.scene }; let last = -1, where = 'A'; const dir = V(), old = V();
   const cue = (t, x, name, o) => { if (last < x && t >= x) audio.play(name, o); };
   const run = {
-    seconds: S, flood: 0, sets: [night], blur: 0,
+    seconds: S, flood: 0, sets: [{ scene: A.scene, bring: [car, strand.mesh, scrap.mesh] }, night, { scene: night, bring: [car, strand.mesh, scrap.mesh] }], blur: 0,
     update(u, dt, now) {
       const t = u * S; where = t < CITY ? 'A' : t < ROOM ? 'city' : 'B'; const scene = scenes[where], shift = where === 'A' ? FROM_BLOCKS : null;
       cue(t, .30, 'whoosh'); cue(t, STICK, 'plip'); cue(t, 1.0, 'stretch'); cue(t, POP, 'rip'); cue(t, 3.6, 'whoosh'); cue(t, GO, 'rip', { k: .6 }); cue(t, HIT, 'splash', { k: 1.4 }); if (last < HIT && t >= HIT && last > 4) { dot.knock(a.set(0, 0, 1), .8); dot.spill(4, a.set(0, 1.4, -1.2), .9); } last = t;

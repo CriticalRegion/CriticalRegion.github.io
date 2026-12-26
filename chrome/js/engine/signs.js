@@ -14,7 +14,9 @@
 //   droop               index of a letter that has come loose.      tilt    degrees the whole thing hangs off true
 //   steady: true        it never flickers
 import * as THREE from 'three';
-import { rng } from './maths.js';
+import { rng } from './maths.js'
+import { noise, weather } from './sign-weather.js';
+import { breathe } from './breathe.js';
 
 export const FACES = {
   region: ['big-shoulders-stencil-display', 800], brushneon: ['yellowtail', 400], windowneon: ['tilt-neon', 400], matrix: ['b612-mono', 700], vertical: ['bungee', 400], theatre: ['limelight', 400], rescue: ['stardos-stencil', 700],
@@ -54,8 +56,16 @@ export const SIGNS = {
 };
 
 const hex = c => new THREE.Color(c), css = (c, a = 1) => { const k = hex(c); return `rgba(${k.r ** (1 / 2.2) * 255 | 0},${k.g ** (1 / 2.2) * 255 | 0},${k.b ** (1 / 2.2) * 255 | 0},${a})`; }, lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-let N; const field = () => N ||= (() => { const n = 256, v = []; for (let o = 0; o < 4; o++) { const g = 4 << o, r = rng(40 + o * 31), t = Float32Array.from({ length: g * g }, r), f = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const X = x / n * g, Y = y / n * g, a = X | 0, b = Y | 0, s = sm(0, 1, X - a), u = sm(0, 1, Y - b), q = (i, j) => t[(j % g) * g + i % g]; f[y * n + x] = lerp(lerp(q(a, b), q(a + 1, b), s), lerp(q(a, b + 1), q(a + 1, b + 1), s), u); } v.push(f); } return v; })();
-const noise = (x, y, s = 1) => { const f = field(), i = (((y * s) & 255) << 8) | ((x * s) & 255), j = (((y * s * .31 + 91) & 255) << 8) | ((x * s * .31 + 37) & 255); return f[0][j] * .34 + f[1][i] * .26 + f[2][i] * .22 + f[3][i] * .18; };
+
+// ---- the worker that ages the signs, and the list of signs it still has in hand
+let hands = null, count = 0; const orders = new Map(), waiting = new Set();
+function age(job) {
+  if (hands === null) { try { hands = new Worker(new URL('./sign-weather.js', import.meta.url), { type: 'module' }); hands.onmessage = ({ data }) => { orders.get(data.id)?.done(data); orders.delete(data.id); }; hands.onerror = () => { hands = false; for (const o of orders.values()) o.done(null); orders.clear(); }; } catch { hands = false; } }
+  if (!hands) return Promise.resolve(null);
+  return new Promise(done => { const id = ++count, { faces, ...S } = job.S; orders.set(id, { done }); hands.postMessage({ id, job: { ...job, S: JSON.parse(JSON.stringify(S)) } }); });
+}
+/** Wait until every sign made so far is finished. A room is only shown when its signs are. */
+export async function dried() { while (waiting.size) await Promise.all(waiting); }
 
 /** Paint one sign onto four canvases: colour, light, height and which letter each pixel belongs to. */
 function paint(S, W, H, box) {
@@ -110,30 +120,19 @@ function paint(S, W, H, box) {
   if (S.scribble) { col.save(); col.strokeStyle = '#16181c'; col.lineWidth = 5 * u; col.translate(W / 2, H * .5); col.beginPath(); col.moveTo(-70 * u, -40 * u); col.quadraticCurveTo(0, -120 * u, 70 * u, -40 * u); col.lineTo(44 * u, -52 * u); col.moveTo(70 * u, -40 * u); col.lineTo(72 * u, -74 * u); col.moveTo(70 * u, 40 * u); col.quadraticCurveTo(0, 120 * u, -70 * u, 40 * u); col.lineTo(-44 * u, 52 * u); col.stroke(); col.restore(); }
   if (S.scraped) for (let i = 0; i < 70; i++) { col.strokeStyle = `rgba(150,152,142,${.25 + r() * .5})`; col.lineWidth = (1 + r() * 5) * u; const x = W * (.12 + r() * .76), y = H * (.5 + r() * .42); col.beginPath(); col.moveTo(x, y); col.lineTo(x + (60 + r() * 190) * u, y - (20 + r() * 60) * u); col.stroke(); }
   // ---- what the place has done to it
-  const cd = col.getImageData(0, 0, W, H), ld = lit.getImageData(0, 0, W, H), bd = bump.getImageData(0, 0, W, H), d = cd.data, e = ld.data, b = bd.data, bolts = []; for (const x of [.03, .5, .97]) for (const y of [.08, .92]) bolts.push([x * W, y * H]); const drips = Array.from({ length: Math.round(26 * (S.rust || 0)) }, () => { const k = bolts[r() * bolts.length | 0]; return [k[0] + (r() - .5) * 60 * u, k[1] + r() * 30 * u, (4 + r() * 13) * u, (80 + r() * 330) * u, .3 + r() * .6]; }), solid = !['none', 'glass'].includes(B), wire = H * .64, s0 = S.seed * 13;
-  const metal = ['tin', 'enamel', 'corrugated', 'iron'].includes(B) || S.letters === 'cut', under = { ply: [120, 92, 58], concrete: [118, 120, 114], acrylic: [230, 226, 210], brass: [120, 80, 28] }[B] || [104, 48, 24];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = (y * W + x) * 4; if (!solid && d[i + 3] < 8) continue; const n = noise(x + s0, y, .9 / u), f = noise(x * 2.6 + s0, y * 2.6 + 50, 1 / u), edge = Math.min(x, W - x, y, H - y) / H, run = noise(x * 1.7 + s0, y * .10, 1 / u); let R = d[i], G = d[i + 1], Bl = d[i + 2], a = 1, h = b[i];
-    if (S.fade) { const k = S.fade * (.45 + .55 * sm(.35, .7, n)) * (.6 + .4 * x / W), g = (R + G + Bl) / 3; R = lerp(R, g * .55 + 118, k * .62); G = lerp(G, g * .55 + 110, k * .62); Bl = lerp(Bl, g * .55 + 92, k * .62); }
-    let near = 9; for (const k of bolts) near = Math.min(near, Math.hypot(x - k[0], y - k[1]) / H);
-    if (S.chip) { const c = n * .62 + f * .38 + .26 * Math.exp(-edge * 15) + .30 * Math.exp(-near * 15) + (S.polished ? 0 : 0), t = .92 - S.chip * .30, k = sm(t, t + .025, c), rim = sm(t - .035, t, c) * (1 - k); if (k > 0) { const v = .55 + f * .8; R = lerp(R, under[0] * v, k); G = lerp(G, under[1] * v, k); Bl = lerp(Bl, under[2] * v, k); h = lerp(h, 70, k); if (B === 'glass') a = 1 - k; } R *= 1 - rim * .5; G *= 1 - rim * .6; Bl *= 1 - rim * .65; }
-    if (S.rust) { let k = metal ? sm(.80 - S.rust * .22, .90 - S.rust * .22, n * .7 + f * .3 + .20 * Math.exp(-edge * 13) + .25 * Math.exp(-near * 18)) : 0; for (const q of drips) { const dx = Math.abs(x - q[0] - Math.sin(y * .02) * 3), dy = y - q[1]; if (dy > 0 && dy < q[3] && dx < q[2]) k = Math.max(k, (1 - dx / q[2]) * (1 - dy / q[3]) * q[4]); } const v = .5 + f * .9; R = lerp(R, 122 * v, k * .9); G = lerp(G, 56 * v, k * .9); Bl = lerp(Bl, 22 * v, k * .9); e[i] *= 1 - k * .75; e[i + 1] *= 1 - k * .85; e[i + 2] *= 1 - k * .9; }
-    if (S.grime) { const k = S.grime * Math.min(1, .16 + .55 * Math.exp(-edge * 9) + .62 * sm(.44, .72, run)), m = 1 - k * .74; R *= m; G *= m * .985; Bl *= m * .95; const q = 1 - k * .5; e[i] *= q; e[i + 1] *= q * .97; e[i + 2] *= q * .88; }
-    if (S.soot) { const k = S.soot * sm(.25, .8, n * .5 + (1 - y / H) * .55), m = 1 - k * .82; R *= m; G *= m; Bl *= m; e[i] *= 1 - k * .5; e[i + 1] *= 1 - k * .5; e[i + 2] *= 1 - k * .5; }
-    if (S.water) { const l1 = wire + (noise(x, 9, .5 / u) - .5) * 60 * u, t1 = Math.exp(-(((y - l1) / (5 * u)) ** 2)) * .8 + Math.exp(-(((y - l1 - 54 * u) / (4 * u)) ** 2)) * .5, k = S.water * Math.min(1, t1 + (y > l1 ? .26 : 0)); R = lerp(R, 62, k * .6); G = lerp(G, 58, k * .6); Bl = lerp(Bl, 42, k * .6); }
-    if (S.moss) { const k = S.moss * sm(.50, .66, n * .55 + f * .15 + (y / H) * .42), v = .5 + f; R = lerp(R, 34 * v, k); G = lerp(G, 58 * v, k); Bl = lerp(Bl, 26 * v, k); h = lerp(h, 190 * f + 40, k * .6); }
-    if (S.polished) { const k = Math.exp(-(((x / W - .5) / .27) ** 2) - (((y / H - .5) / .33) ** 2)); R = lerp(R * .42, R * 1.2, k); G = lerp(G * .42, G * 1.2, k); Bl = lerp(Bl * .4, Bl * 1.12, k); }
-    if (S.frost) { const k = S.frost * sm(.50, .74, n * .5 + f * .22 + .5 * Math.exp(-edge * 7)); R = lerp(R, 214 + f * 40, k * .85); G = lerp(G, 228 + f * 27, k * .85); Bl = lerp(Bl, 238 + f * 17, k * .85); e[i] *= 1 - k * .45; e[i + 1] *= 1 - k * .3; e[i + 2] *= 1 - k * .2; h = lerp(h, 120 + f * 130, k); }
-    if (S.dents) { const k = noise(x * .5 + 77, y * .5, 1 / u); h = h * .75 + k * 90; }
-    if (S.tear || S.holes) { const c = n * .6 + f * .4 + .42 * Math.exp(-edge * 11) * (y > H * .5 ? 1.25 : .7); if (c > 1.03 - (S.tear || 0) * .22) a = 0; if (S.holes && f * .65 + noise(x * .8 + 300, y * .8, 1 / u) * .35 > .80) a = 0; }
-    d[i] = R; d[i + 1] = G; d[i + 2] = Bl; d[i + 3] = solid ? a * 255 : d[i + 3] * a; b[i] = b[i + 1] = b[i + 2] = h * .8 + f * 50;
-  }
+  const bolts = []; for (const x of [.03, .5, .97]) for (const y of [.08, .92]) bolts.push([x * W, y * H]); const drips = Array.from({ length: Math.round(26 * (S.rust || 0)) }, () => { const k = bolts[r() * bolts.length | 0]; return [k[0] + (r() - .5) * 60 * u, k[1] + r() * 30 * u, (4 + r() * 13) * u, (80 + r() * 330) * u, .3 + r() * .6]; });
+  // Reading a canvas back makes the browser finish drawing it, so take one at a time and let the page have a frame in between.
+  const work = async () => {
+    await breathe(); const cd = col.getImageData(0, 0, W, H); await breathe(); const ld = lit.getImageData(0, 0, W, H); await breathe(); const bd = bump.getImageData(0, 0, W, H);
+    const job = { S, W, H, u, d: cd.data, e: ld.data, b: bd.data, bolts, drips }, done = await age(job); await breathe();
+  if (done) { cd.data.set(done.d); ld.data.set(done.e); bd.data.set(done.b); } else weather(job);
   col.putImageData(cd, 0, 0); lit.putImageData(ld, 0, 0); bump.putImageData(bd, 0, 0);
   if (S.crack) { const o = S.hole ? [S.hole[0] * W, S.hole[1] * H] : [W * .68, H * .30]; for (let k = 0; k < 9 * S.crack; k++) { let x = o[0], y = o[1], a = k * .72 + r() * .5; const P = [[x, y]]; for (let j = 0; j < 9 + r() * 12; j++) { a += (r() - .5) * .75; x += Math.cos(a) * 34 * u; y += Math.sin(a) * 34 * u; P.push([x, y]); } for (const [c, w, st] of [[col, 4.5, 'rgba(12,14,16,.75)'], [col, 1.6, 'rgba(255,255,255,.7)'], [lit, 3.2, S.letters === 'gilt' ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,.55)']]) { c.strokeStyle = st; c.lineWidth = w * u; c.beginPath(); P.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } } }
   if (S.hole) { const [hx, hy, hr] = S.hole, P = []; for (let k = 0; k < 11; k++) { const a = k / 11 * 6.283, q = hr * H * (1.1 + r() * 1.1); P.push([hx * W + Math.cos(a) * q, hy * H + Math.sin(a) * q]); } for (const [c, st] of [[col, '#0a0c0e'], [lit, '#000']]) { c.fillStyle = st; c.beginPath(); P.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fill(); c.save(); c.clip(); for (const q of [-.05, .06]) { c.fillStyle = c === lit ? '#e8f8ff' : '#dfe9ec'; c.fillRect(0, (hy + q) * H, W, 15 * u); } c.restore(); } }
   if (S.taped) { col.save(); col.translate(S.letters === 'gilt' ? W * .66 : W * .93, S.letters === 'gilt' ? H * .33 : H * .14); col.rotate(.72); col.fillStyle = S.letters === 'gilt' ? 'rgba(226,178,140,.96)' : 'rgba(236,226,190,.8)'; col.fillRect(-70 * u, -17 * u, 140 * u, 34 * u); col.fillStyle = 'rgba(120,80,50,.4)'; if (S.letters === 'gilt') for (let i = 0; i < 12; i++) col.fillRect((-20 + i % 4 * 12) * u, (-10 + (i / 4 | 0) * 9) * u, 3 * u, 3 * u); col.restore(); }
   if (S.droppings) for (let i = 0; i < 9; i++) { const x = W * (.05 + r() * .9), l = (20 + r() * 100) * u; col.fillStyle = 'rgba(226,226,214,.8)'; col.beginPath(); col.ellipse(x, 6 * u, 9 * u, 8 * u, 0, 0, 7); col.fill(); col.fillRect(x - 3 * u, 4 * u, 6 * u, l); }
-  return { col, lit, bump, id };
+  };
+  return { col, lit, bump, id, dry: work() };
 }
 
 /** Where every letter goes. */
@@ -153,7 +152,7 @@ export function makeSign(kit, key, o = {}) {
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.fragmentShader = 'uniform float uS[32];uniform sampler2D uId;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_EMISSIVEMAP\n{int k=int(texture2D(uId,vEmissiveMapUv).r*255.+.5);if(k>0&&k<33)totalEmissiveRadiance*=uS[k-1];}\n#endif'); }; m.customProgramCacheKey = () => 'sign';
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, cloth ? 36 : 1, cloth ? 14 : 1), m); panel.receiveShadow = true; panel.name = 'sign'; g.add(panel); g.face = panel; let frame; const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c.canvas); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const build = () => {
-    const L = layout(S, o), k = Math.min(1, (o.px || 1500) / Math.max(L.W, L.H)), W = Math.round(L.W * k), HH = Math.round(L.H * k); L.letters.forEach(l => { l.x *= k; l.y *= k; l.w *= k; }); L.px *= k; S.unit = k; const C = paint(S, W, HH, L); for (const t of ['map', 'emissiveMap', 'bumpMap']) m[t]?.dispose(); u.uId.value?.dispose(); m.map = tex(C.col, true); if (glow) m.emissiveMap = tex(C.lit, true); m.bumpMap = tex(C.bump); const it = tex(C.id); it.magFilter = it.minFilter = THREE.NearestFilter; it.generateMipmaps = false; u.uId.value = it; m.needsUpdate = true;
+    const L = layout(S, o), k = Math.min(1, (o.px || 1500) / Math.max(L.W, L.H)), W = Math.round(L.W * k), HH = Math.round(L.H * k); L.letters.forEach(l => { l.x *= k; l.y *= k; l.w *= k; }); L.px *= k; S.unit = k; const C = paint(S, W, HH, L), dry = C.dry.then(() => { for (const t of [m.map, m.emissiveMap, m.bumpMap]) if (t && [C.col.canvas, C.lit.canvas, C.bump.canvas].includes(t.image)) t.needsUpdate = true; }).finally(() => waiting.delete(dry)); waiting.add(dry); for (const t of ['map', 'emissiveMap', 'bumpMap']) m[t]?.dispose(); u.uId.value?.dispose(); m.map = tex(C.col, true); if (glow) m.emissiveMap = tex(C.lit, true); m.bumpMap = tex(C.bump); const it = tex(C.id); it.magFilter = it.minFilter = THREE.NearestFilter; it.generateMipmaps = false; u.uId.value = it; m.needsUpdate = true;
     const h = S.up ? H * L.H / 330 : H, w = h * L.W / L.H; g.w = w; g.h = h; panel.scale.set(w, h, 1); if (frame) { g.remove(frame); frame.traverse(c => c.geometry?.dispose()); }
     frame = new THREE.Group(); g.add(frame); const r = rng(seed + 5), T = Math.min(h, w) * .045, add = (W1, H1, D1, x, y, z, mat, rz = 0) => { const b = kit.box(W1, H1, D1, mat, x, y, z); b.rotation.z = rz; frame.add(b); return b; }, rusty = kit.mat('metal', { color: '#3a3d3f', rust: S.steady ? .1 : .75, grime: .6 });
     if (!['none', 'cloth', 'glass'].includes(S.base)) { const D = { acrylic: .16, led: .14, flap: .18, tin: .06, iron: .07 }[S.base] || .035, d = D * Math.min(1.4, h); add(w * .995, h * .99, d, 0, 0, -d / 2 - .002, rusty); if (['acrylic', 'led', 'flap', 'tin', 'brass'].includes(S.base)) { const j = () => (r() - .5) * (S.steady ? .002 : .012); add(w + T, T, d + T * .8, 0, h / 2, -d / 2 + T * .3, rusty, j()); add(w + T, T, d + T * .8, 0, -h / 2, -d / 2 + T * .3, rusty, j()); add(T, h + T, d + T * .8, -w / 2, 0, -d / 2 + T * .3, rusty, j()); add(T, h + T, d + T * .8, w / 2, 0, -d / 2 + T * .3, rusty, j()); } for (const x of [-.47, .47]) for (const y of [-.42, .42]) { if (r() < .2 && !S.steady) continue; const b = new THREE.Mesh(new THREE.CylinderGeometry(T * .32, T * .36, T * .4, 6).rotateX(Math.PI / 2), rusty); b.position.set(x * w, y * h, T * .2); frame.add(b); } }
